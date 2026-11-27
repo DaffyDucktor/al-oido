@@ -1,0 +1,232 @@
+{
+  "topics": [
+    "economia",
+    "seguridad",
+    "salud",
+    "corrupcion"
+  ],
+  "topicNames": {
+    "economia": "ECONOMÍA",
+    "seguridad": "SEGURIDAD",
+    "salud": "SALUD",
+    "corrupcion": "CORRUPCIÓN"
+  },
+  "contradictions": [
+    [
+      "impuestos_bajos",
+      "mas_gasto"
+    ],
+    [
+      "mano_dura",
+      "amnistia"
+    ],
+    [
+      "privatizar",
+      "estatizar"
+    ],
+    [
+      "austeridad",
+      "mas_gasto"
+    ],
+    [
+      "transparencia",
+      "secreto"
+    ]
+  ],
+  "stanceNames": {
+    "impuestos_bajos": "bajar impuestos",
+    "mas_gasto": "gastar más",
+    "mano_dura": "mano dura",
+    "amnistia": "amnistía general",
+    "privatizar": "privatizar todo",
+    "estatizar": "estatizar todo",
+    "austeridad": "austeridad",
+    "transparencia": "transparencia total",
+    "secreto": "secreto de Estado"
+  },
+  "questions": [
+    {
+      "id": "eco1",
+      "topic": "economia",
+      "serious": true,
+      "uncomfortable": false,
+      "text": "El precio del pan subió 300%. ¿Qué hará con la inflación?",
+      "ideal": [
+        "datos"
+      ],
+      "ok": [
+        "promete",
+        "calma"
+      ],
+      "bad": [
+        "sonrie",
+        "evade"
+      ],
+      "promise": {
+        "stance": "impuestos_bajos",
+        "line": "¡Bajaré los impuestos a la mitad!"
+      }
+    },
+    {
+      "id": "eco2",
+      "topic": "economia",
+      "serious": false,
+      "uncomfortable": true,
+      "text": "Su partido prometió trenes bala. Solo hay una carretilla. ¿Explicación?",
+      "ideal": [
+        "tema",
+        "evade"
+      ],
+      "ok": [
+        "sonrie",
+        "ataca"
+      ],
+      "bad": [
+        "datos",
+        "promete"
+      ],
+      "promise": {
+        "stance": "privatizar",
+        "line": "¡Privatizaremos hasta la carretilla!"
+      }
+    },
+    {
+      "id": "seg1",
+      "topic": "seguridad",
+      "serious": true,
+      "uncomfortable": false,
+      "text": "Robaron la estatua del prócer. Otra vez. ¿Su plan de seguridad?",
+      "ideal": [
+        "promete",
+        "datos"
+      ],
+      "ok": [
+        "ataca",
+        "defiende"
+      ],
+      "bad": [
+        "sonrie",
+        "tema"
+      ],
+      "promise": {
+        "stance": "mano_dura",
+        "line": "¡Mano dura! ¡Durísima! ¡De piedra!"
+      }
+    },
+    {
+      "id": "seg2",
+      "topic": "seguridad",
+      "serious": false,
+      "uncomfortable": true,
+      "text": "Su jefe de policía fue visto escapando de la policía. ¿Comentarios?",
+      "ideal": [
+        "evade",
+        "defiende"
+      ],
+      "ok": [
+        "tema",
+        "calma"
+      ],
+      "bad": [
+        "ataca",
+        "datos"
+      ],
+      "promise": {
+        "stance": "amnistia",
+        "line": "¡Amnistía general para todos, incluso él!"
+      }
+    },
+    {
+      "id": "sal1",
+      "topic": "salud",
+      "serious": true,
+      "uncomfortable": false,
+      "text": "En el hospital usan cinta adhesiva como equipo médico. ¿Qué hará?",
+      "ideal": [
+        "promete",
+        "calma"
+      ],
+      "ok": [
+        "datos",
+        "defiende"
+      ],
+      "bad": [
+        "sonrie",
+        "ataca"
+      ],
+      "promise": {
+        "stance": "mas_gasto",
+        "line": "¡Duplicaré el gasto en salud! ¡Triplicaré!"
+      }
+    },
+    {
+      "id": "sal2",
+      "topic": "salud",
+      "serious": false,
+      "uncomfortable": false,
+      "text": "Usted dijo que el ajo cura todo. ¿Lo sostiene?",
+      "ideal": [
+        "sonrie",
+        "tema"
+      ],
+      "ok": [
+        "defiende",
+        "calma"
+      ],
+      "bad": [
+        "datos",
+        "promete"
+      ],
+      "promise": {
+        "stance": "estatizar",
+        "line": "¡El Estado repartirá ajo gratis!"
+      }
+    },
+    {
+      "id": "cor1",
+      "topic": "corrupcion",
+      "serious": true,
+      "uncomfortable": true,
+      "text": "Su cuñado ganó 47 licitaciones este año. ¿Coincidencia?",
+      "ideal": [
+        "defiende",
+        "datos"
+      ],
+      "ok": [
+        "evade",
+        "ataca"
+      ],
+      "bad": [
+        "sonrie",
+        "promete"
+      ],
+      "promise": {
+        "stance": "transparencia",
+        "line": "¡Transparencia total! ¡Paredes de vidrio!"
+      }
+    },
+    {
+      "id": "cor2",
+      "topic": "corrupcion",
+      "serious": false,
+      "uncomfortable": true,
+      "text": "Se encontró una maleta con dinero en su oficina. ¿De quién es?",
+      "ideal": [
+        "ataca",
+        "tema"
+      ],
+      "ok": [
+        "evade",
+        "calma"
+      ],
+      "bad": [
+        "datos",
+        "sonrie"
+      ],
+      "promise": {
+        "stance": "secreto",
+        "line": "Eso es secreto de Estado. Próxima pregunta."
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "al-o-do",
+  "screen": {
+    "width": 1280,
+    "height": 720,
+    "fit": "letterbox",
+    "background": "#000000"
+  },
+  "seed": 41604,
+  "backgroundPolicy": "pause",
+  "packs": [
+    {
+      "id": "core-2d"
+    },
+    {
+      "id": "ui-skins"
+    },
+    {
+      "id": "ui-skin-candy"
+    },
+    {
+      "id": "save",
+      "options": {
+        "namespace": "al-o-do"
+      }
+    },
+    {
+      "id": "typography"
+    },
+    {
+      "id": "bars"
+    },
+    {
+      "id": "color"
+    },
+    {
+      "id": "particles-2d"
+    },
+    {
+      "id": "particle-textures"
+    },
+    {
+      "id": "vfx-party"
+    },
+    {
+      "id": "transition"
+    }
+  ]
+}

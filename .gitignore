@@ -1,0 +1,9 @@
+node_modules/
+dist/
+phaser/
+game/shots/
+game/play/
+.phaser/
+
+.claude/settings.local.json
+design/shown/

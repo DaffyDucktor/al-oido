@@ -1,0 +1,88 @@
+{
+  "players": [
+    {
+      "id": "exagerado",
+      "name": "Tito Grandote",
+      "archetype": "El Exagerado",
+      "blurb": "Toda promesa la multiplica por diez.",
+      "suit": "#1f4e8c",
+      "skin": "#f1c27d",
+      "hair": "#2c1a0e",
+      "look": {
+        "hair": "swoop",
+        "glasses": false,
+        "hat": false,
+        "long": false,
+        "chain": false
+      }
+    }
+  ],
+  "rivals": [
+    {
+      "id": "populista",
+      "name": "Señora Mandarina",
+      "archetype": "La Populista",
+      "suit": "#e67e22",
+      "skin": "#f1c27d",
+      "hair": "#111111",
+      "look": {
+        "hair": "long",
+        "glasses": false,
+        "hat": false,
+        "long": true,
+        "chain": false
+      },
+      "weights": {
+        "ataca": 2,
+        "promete": 5,
+        "evade": 1,
+        "datos": 1,
+        "sonrie": 3
+      }
+    },
+    {
+      "id": "agresivo",
+      "name": "Don Porcino Celeste",
+      "archetype": "El Agresivo",
+      "suit": "#5dade2",
+      "skin": "#f5cba7",
+      "hair": "#bdc3c7",
+      "look": {
+        "hair": "bald",
+        "glasses": true,
+        "hat": false,
+        "long": false,
+        "chain": false
+      },
+      "weights": {
+        "ataca": 6,
+        "promete": 2,
+        "evade": 1,
+        "datos": 1,
+        "sonrie": 1
+      }
+    },
+    {
+      "id": "tecnocrata",
+      "name": "Mister Gringo Banquero",
+      "archetype": "El Tecnócrata",
+      "suit": "#34495e",
+      "skin": "#ffe0bd",
+      "hair": "#f4f6f7",
+      "look": {
+        "hair": "side",
+        "glasses": true,
+        "hat": false,
+        "long": false,
+        "chain": false
+      },
+      "weights": {
+        "ataca": 2,
+        "promete": 1,
+        "evade": 2,
+        "datos": 6,
+        "sonrie": 1
+      }
+    }
+  ]
+}

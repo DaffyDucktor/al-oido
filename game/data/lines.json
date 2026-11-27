@@ -1,0 +1,78 @@
+{
+  "player": {
+    "ataca": [
+      "¡Mi rival no sabe ni sumar!",
+      "¿Y usted qué hizo? ¡Nada!",
+      "¡Su plan es un chiste, y malo!"
+    ],
+    "defiende": [
+      "Eso es una calumnia, y tengo pruebas... en algún lado.",
+      "Mi historial habla por mí. Bajito, pero habla."
+    ],
+    "evade": [
+      "Excelente pregunta. Siguiente.",
+      "Eso lo responderé... en mi segundo mandato.",
+      "No me acuerdo, no estaba, no firmé."
+    ],
+    "tema": [
+      "Hablando de eso... ¿vieron el fútbol ayer?",
+      "Lo importante aquí es la familia. Y las mascotas."
+    ],
+    "sonrie": [
+      "(sonríe a la cámara con todos los dientes)",
+      "(baila un pasito para la cámara)"
+    ],
+    "datos": [
+      "El 73% de los datos lo confirma.",
+      "Según el Instituto Nacional de Cosas, tengo razón.",
+      "Las cifras no mienten. Yo tampoco. Casi."
+    ],
+    "calma": [
+      "(respira hondo) Con serenidad, compatriotas.",
+      "Tranquilos, todo bajo control, ¿ya?"
+    ],
+    "silencio": [
+      "Eeeh... este... sí.",
+      "(se queda en blanco mirando al moderador)"
+    ],
+    "absurdo": [
+      "¡Si gano, el lunes será feriado!",
+      "¡Declararé la guerra a las palomas!",
+      "¡Yo soy el debate!"
+    ]
+  },
+  "exagerado": {
+    "promete": [
+      "¡Y no a la mitad: al CERO! ¡Plata hay!"
+    ],
+    "ataca": [
+      "¡Mi rival es el peor candidato de los últimos 500 años!"
+    ]
+  },
+  "rival": {
+    "ataca": [
+      "¡Mi oponente es un desastre con corbata!",
+      "¿Usted otra vez? ¡Qué vergüenza!"
+    ],
+    "promete": [
+      "¡Asado gratis todos los domingos!",
+      "¡Haré un tren a la Luna! ¿Cuándo? ¡Ya veremos!"
+    ],
+    "evade": [
+      "No voy a responder a eso, por respeto a mí mismo.",
+      "Pregúntele a mi abogado. Y al abogado de mi abogado."
+    ],
+    "datos": [
+      "El PBI per cápita ajustado demuestra que tengo razón.",
+      "Traje gráficos. Muchos gráficos. En inglés."
+    ],
+    "sonrie": [
+      "(saluda al público como estrella de rock)",
+      "(manda besos a la cámara)"
+    ],
+    "expone": [
+      "¡En la ronda pasada prometió lo contrario! ¡Mentiroso!",
+      "¡Esas cifras se las inventó! ¡Lo verificamos!"
+    ]
+  }
+}

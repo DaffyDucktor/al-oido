@@ -1,0 +1,3 @@
+# Al Oído
+
+Debate político satírico controlado por voz (diseño completo en design.md). Eres el jefe de campaña en un debate televisado en la ficticia República de Pampalandia; susurras órdenes por micrófono (Ataca, Defiende, Promete, Evade, Cambia de tema, Sonríe, Cita datos, Calma) y tu candidato arquetipo las ejecuta con su personalidad. Volumen y tono afectan energía y descontrol. Medidores: aprobación, coherencia, descontrol, credibilidad. Memoria de contradicciones, preguntas del moderador con 5-8 s, rival con máquina de estados, 4 rondas (economía, seguridad, salud, corrupción), control alternativo por teclado. Web Speech API es-PE y Web Audio AnalyserNode.
