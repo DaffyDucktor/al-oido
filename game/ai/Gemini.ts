@@ -5,13 +5,14 @@ import { game } from '../engine.js';
  * The rules never wait on it: the scene shows the scripted line at once and swaps in Gemini's when it arrives.
  * Without a key, or when it fails or is slow, the scripted line simply stays.
  */
-// Tried in order; the first that answers is kept for the session.
-const MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+// Tried in order on every call: one that is retired (404) is dropped, one that is busy is skipped this time.
+// Lite first: it answers in about a second, enough for a one-line quip; the bigger ones are often slow or busy.
+const MODELS = ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.8-flash'];
 const TIMEOUT_S = 10;  // game-clock seconds; a line that lands late only replaces its bubble if nothing was said since
 const MAX_CHARS = 150;
 const KEY_SAVE = 'geminiKey';
 
-let model = 0, noThinking = true;
+const gone = new Set<string>();
 let lastError = '';
 
 export const geminiKey = (): string => game.save.read(KEY_SAVE, '');
@@ -27,26 +28,31 @@ const STYLE = 'Eres guionista de un videojuego satírico de debates presidencial
 export async function geminiLine(prompt: string): Promise<string | null> {
     const key = geminiKey();
     if (!key || typeof fetch === 'undefined') return null;
-    while (model < MODELS.length) {
+    lastError = '';
+    for (let i = 0; i < MODELS.length; i++) {
+        const name = MODELS[i]!;
+        if (gone.has(name)) continue;
         const ctrl = new AbortController();
         const timer = game.after(TIMEOUT_S, () => ctrl.abort());
         try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELS[model]}:generateContent`, {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`, {
                 method: 'POST', signal: ctrl.signal,
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
                 body: JSON.stringify({
                     systemInstruction: { parts: [{ text: STYLE }] },
                     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                    generationConfig: { temperature: 1.1, ...(noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
+                    generationConfig: { temperature: 1.1 },   // no thinkingConfig: newer models reject thinkingBudget 0
                 }),
             });
-            if (res.status === 404) { model++; continue; }   // this model isn't offered any more: try the next
+            if (res.status === 404) { gone.add(name); continue; }   // retired for this key: never ask it again
             if (!res.ok) {
                 const why = ((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? '';
-                // A model that must think rejects thinkingBudget 0: ask again without it.
-                if (res.status === 400 && noThinking && /thinking/i.test(why)) { noThinking = false; continue; }
+                // Busy (503/500) or this model's free quota spent (429): another model may still answer.
+                if (res.status >= 500 || res.status === 429) {
+                    lastError = res.status === 429 ? 'Gemini: límite gratuito alcanzado por ahora, se usan frases del guion.' : 'Gemini está saturado ahora mismo, prueba en un rato.';
+                    continue;
+                }
                 lastError = /API key/i.test(why) || res.status === 403 ? 'Clave de Gemini no válida (revisa que esté completa).'
-                    : res.status === 429 ? 'Gemini: límite gratuito alcanzado por ahora, se usan frases del guion.'
                     : `Gemini respondió ${res.status}: ${why.slice(0, 90)}`;
                 return null;
             }
@@ -62,6 +68,6 @@ export async function geminiLine(prompt: string): Promise<string | null> {
             timer.cancel();
         }
     }
-    lastError = 'Ningún modelo de Gemini disponible.';
+    lastError ||= 'Ningún modelo de Gemini disponible para esta clave.';
     return null;
 }

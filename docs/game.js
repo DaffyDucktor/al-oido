@@ -29186,7 +29186,7 @@ function typography2(options = {}) {
         projectFlow(options2) {
           const camera = k.camera.view3d;
           if (!camera) throw new Error("Projecting text flow requires a rendered 3D camera");
-          const model2 = (h, billboard = false) => {
+          const model = (h, billboard = false) => {
             const q = eulerToQuat(h.rot, h.pitch, h.roll), basis = billboard ? viewBasis(camera.view) : void 0;
             const x = basis ? [basis.right.x, basis.right.y, basis.right.z] : quatRotate(q, 1, 0, 0), y = basis ? [basis.up.x, basis.up.y, basis.up.z] : quatRotate(q, 0, 1, 0), z = basis ? [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]] : quatRotate(q, 0, 0, 1), m = new Float32Array(16);
             for (let i = 0; i < 3; i++) {
@@ -29204,8 +29204,8 @@ function typography2(options = {}) {
             ...options2,
             eye: camera.eye,
             viewProjection: camera.viewProj,
-            textToWorld: model2(options2.text.object, texts.get(options2.text.object)?.spec.billboard),
-            objectToWorld: model2(options2.object)
+            textToWorld: model(options2.text.object, texts.get(options2.text.object)?.spec.billboard),
+            objectToWorld: model(options2.object)
           });
         },
         write(spec) {
@@ -29534,18 +29534,18 @@ function typography2(options = {}) {
               const draws = d?.renderer.draws ?? ownerDraws(h);
               const q = eulerToQuat(table2.rot[i], table2.pitch?.[i] ?? 0, table2.roll?.[i] ?? 0), basis = t?.spec.billboard ?? d?.billboard ? viewBasis(camera.view) : void 0;
               const right = basis ? [basis.right.x, basis.right.y, basis.right.z] : quatRotate(q, 1, 0, 0), up = basis ? [basis.up.x, basis.up.y, basis.up.z] : quatRotate(q, 0, 1, 0);
-              const model2 = new Float32Array(16);
+              const model = new Float32Array(16);
               for (let j = 0; j < 3; j++) {
-                model2[j] = right[j] * table2.sx[i];
-                model2[4 + j] = -up[j] * table2.sy[i];
+                model[j] = right[j] * table2.sx[i];
+                model[4 + j] = -up[j] * table2.sy[i];
               }
-              model2[10] = 1;
-              model2[12] = table2.x[i];
-              model2[13] = table2.y[i];
-              model2[14] = table2.z[i];
-              model2[15] = 1;
+              model[10] = 1;
+              model[12] = table2.x[i];
+              model[13] = table2.y[i];
+              model[14] = table2.z[i];
+              model[15] = 1;
               const v = {
-                matrix: mat4Mul(camera.viewProj, model2),
+                matrix: mat4Mul(camera.viewProj, model),
                 width: size.width,
                 height: size.height,
                 alpha: table2.alpha[i],
@@ -33882,11 +33882,11 @@ function ui() {
           widgets.delete(w.panel);
           w.kill();
         }
-        const gone = (w) => !!w && !widgets.has(w.panel);
-        if (gone(focused)) setFocus(null);
-        if (gone(hot2)) hot2 = null;
-        if (gone(pointerPress)) pointerPress = null;
-        if (gone(pausedPress)) pausedPress = null;
+        const gone2 = (w) => !!w && !widgets.has(w.panel);
+        if (gone2(focused)) setFocus(null);
+        if (gone2(hot2)) hot2 = null;
+        if (gone2(pointerPress)) pointerPress = null;
+        if (gone2(pausedPress)) pausedPress = null;
       };
       const drawRank = /* @__PURE__ */ new Map();
       const layerOf = (w) => {
@@ -37609,10 +37609,10 @@ function particles2d(opts = {}) {
             continue;
           }
           ef.t += dt;
-          const gone = !ef.anchor.alive;
-          const done = gone ? ef.kids.every((h) => !h.alive || h.emitter.complete) : ef.def.duration ? ef.t >= ef.def.duration : ef.kids.every((h) => !h.alive || h.emitter.complete);
+          const gone2 = !ef.anchor.alive;
+          const done = gone2 ? ef.kids.every((h) => !h.alive || h.emitter.complete) : ef.def.duration ? ef.t >= ef.def.duration : ef.kids.every((h) => !h.alive || h.emitter.complete);
           if (done) {
-            if (ef.loop && !gone) {
+            if (ef.loop && !gone2) {
               ef.t = 0;
               for (const h of ef.kids) if (h.alive) h.emitter.start();
               continue;
@@ -37621,7 +37621,7 @@ function particles2d(opts = {}) {
             effects.splice(i, 1);
             sys.signal("particles.complete", { id: ef.anchor.id, effect: ef.name });
             const shelf = parked.get(ef.key) ?? [];
-            if (!gone && shelf.length < effectPool && ef.kids.every((h) => h.alive && h.emitter.alive === 0)) {
+            if (!gone2 && shelf.length < effectPool && ef.kids.every((h) => h.alive && h.emitter.alive === 0)) {
               follows.delete(ef.anchor);
               for (const h of ef.kids) {
                 h.emitter.stop();
@@ -43410,12 +43410,11 @@ var Calibration = {
 };
 
 // game/ai/Gemini.ts
-var MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
+var MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.8-flash"];
 var TIMEOUT_S = 10;
 var MAX_CHARS = 150;
 var KEY_SAVE = "geminiKey";
-var model = 0;
-var noThinking = true;
+var gone = /* @__PURE__ */ new Set();
 var lastError = "";
 var geminiKey = () => game.save.read(KEY_SAVE, "");
 var setGeminiKey = (key) => game.save.write(KEY_SAVE, key.trim());
@@ -43425,31 +43424,35 @@ var STYLE = "Eres guionista de un videojuego sat\xEDrico de debates presidencial
 async function geminiLine(prompt) {
   const key = geminiKey();
   if (!key || typeof fetch === "undefined") return null;
-  while (model < MODELS.length) {
+  lastError = "";
+  for (let i = 0; i < MODELS.length; i++) {
+    const name = MODELS[i];
+    if (gone.has(name)) continue;
     const ctrl = new AbortController();
     const timer = game.after(TIMEOUT_S, () => ctrl.abort());
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELS[model]}:generateContent`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`, {
         method: "POST",
         signal: ctrl.signal,
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: STYLE }] },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 1.1, ...noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {} }
+          generationConfig: { temperature: 1.1 }
+          // no thinkingConfig: newer models reject thinkingBudget 0
         })
       });
       if (res.status === 404) {
-        model++;
+        gone.add(name);
         continue;
       }
       if (!res.ok) {
         const why = (await res.json().catch(() => ({}))).error?.message ?? "";
-        if (res.status === 400 && noThinking && /thinking/i.test(why)) {
-          noThinking = false;
+        if (res.status >= 500 || res.status === 429) {
+          lastError = res.status === 429 ? "Gemini: l\xEDmite gratuito alcanzado por ahora, se usan frases del guion." : "Gemini est\xE1 saturado ahora mismo, prueba en un rato.";
           continue;
         }
-        lastError = /API key/i.test(why) || res.status === 403 ? "Clave de Gemini no v\xE1lida (revisa que est\xE9 completa)." : res.status === 429 ? "Gemini: l\xEDmite gratuito alcanzado por ahora, se usan frases del guion." : `Gemini respondi\xF3 ${res.status}: ${why.slice(0, 90)}`;
+        lastError = /API key/i.test(why) || res.status === 403 ? "Clave de Gemini no v\xE1lida (revisa que est\xE9 completa)." : `Gemini respondi\xF3 ${res.status}: ${why.slice(0, 90)}`;
         return null;
       }
       const data = await res.json();
@@ -43463,7 +43466,7 @@ async function geminiLine(prompt) {
       timer.cancel();
     }
   }
-  lastError = "Ning\xFAn modelo de Gemini disponible.";
+  lastError ||= "Ning\xFAn modelo de Gemini disponible para esta clave.";
   return null;
 }
 
