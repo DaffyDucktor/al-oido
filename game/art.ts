@@ -1,95 +1,45 @@
 import { game } from './engine.js';
-import data from './data/candidates.json';
 
 /**
- * Every picture the game paints, by name: the cover, the studio, the podium, every candidate (three frames: still,
- * talking, stressed), the moderator and the audience (three frames: neutral, cheering, booing). main.ts calls this once.
- * The candidates are caricatures: each is told apart by a trait (a hat, glasses, a bald head, long hair, a chain).
+ * Every picture the game paints, by name: the cover, the studio, the podium, the banner, the logo. The people are
+ * image files in game/sprites (listed under "assets" in manifest.json), loaded by loadSprites() before the game starts:
+ * a portrait per candidate and the moderator, and the audience as pixel-art sheets (16 px art, enlarged 3x on disk so
+ * it stays crisp) with two emotes. A portrait has one picture, so talking and stress are shown by pose().
  */
-export const PERSON_W = 180, PERSON_H = 230;
-export const FAN_W = 52, FAN_H = 60;
-const FAN_SKINS = ['#ffdbac', '#e0ac69', '#c68642', '#8d5524'];
-const FAN_SHIRTS = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6', '#ecf0f1'];
-const RED = '#c0392b', GOLD = '#f1c40f', NAVY = '#1f4e8c';
+export const PORTRAIT_H = 270;          // every candidate portrait is drawn this tall, whatever size its file is
+export const FAN_W = 48, FAN_H = 48;    // one audience frame (16 px art at 3x)
+export const FAN_KINDS = 15;            // NPC_1 … NPC_15
+export const FAN_IDLE = [8, 9, 10, 11]; // row 1 of each sheet (row 0 is its title): facing us, standing
+const TALK_BOB = 0.035, TALK_HZ = 7, STRESS_WOBBLE = 0.03, STRESS_HZ = 9;
+const GOLD = '#f1c40f', NAVY = '#1f4e8c';
 
-type Look = { hair: string; glasses: boolean; hat: boolean; long: boolean; chain: boolean };
-type Colors = { suit: string; skin: string; hair: string };
+const PORTRAITS: Record<string, string> = {
+    'cand-exagerado': 'sprites/cand-exagerado.png',
+    'rival-populista': 'sprites/rival-populista.jpg',
+    'rival-agresivo': 'sprites/rival-agresivo.webp',
+    'rival-tecnocrata': 'sprites/rival-tecnocrata.png',
+    moderator: 'sprites/moderator.png',
+};
 
-function person(name: string, c: Colors, look: Look): void {
-    game.paint(name, PERSON_W, PERSON_H, (ctx, frame) => {
-        const cx = PERSON_W / 2;
-        // Long hair falls behind the shoulders, so it goes first.
-        if (look.long) { ctx.fillStyle = c.hair; ctx.beginPath(); ctx.roundRect(cx - 66, 40, 132, 130, 30); ctx.fill(); }
-        // Suit, shirt and tie (a blouse collar for long hair).
-        ctx.fillStyle = c.suit;
-        ctx.beginPath(); ctx.moveTo(20, PERSON_H); ctx.lineTo(38, 158); ctx.lineTo(cx, 150); ctx.lineTo(PERSON_W - 38, 158); ctx.lineTo(PERSON_W - 20, PERSON_H); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.moveTo(cx - 18, 152); ctx.lineTo(cx, 196); ctx.lineTo(cx + 18, 152); ctx.closePath(); ctx.fill();
-        if (!look.long) {
-            ctx.fillStyle = RED;
-            ctx.beginPath(); ctx.moveTo(cx - 6, 156); ctx.lineTo(cx + 6, 156); ctx.lineTo(cx + 9, 196); ctx.lineTo(cx, 206); ctx.lineTo(cx - 9, 196); ctx.closePath(); ctx.fill();
-        }
-        if (look.chain) {
-            ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 5;
-            ctx.beginPath(); ctx.arc(cx, 150, 34, 0.25, Math.PI - 0.25); ctx.stroke();
-            ctx.fillStyle = '#f1c40f'; ctx.beginPath(); ctx.arc(cx, 186, 11, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#8a6d00'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', cx, 187);
-        }
-        // A campaign pin on the lapel.
-        ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(cx - 46, 176, 6, 0, Math.PI * 2); ctx.fill();
-        // Neck, ears and the big caricature head.
-        ctx.fillStyle = c.skin;
-        ctx.fillRect(cx - 16, 130, 32, 26);
-        ctx.beginPath(); ctx.ellipse(cx, 84, 60, 68, 0, 0, Math.PI * 2); ctx.fill();
-        if (!look.long) { ctx.beginPath(); ctx.ellipse(cx - 60, 90, 10, 16, 0, 0, Math.PI * 2); ctx.ellipse(cx + 60, 90, 10, 16, 0, 0, Math.PI * 2); ctx.fill(); }
-        // Hair.
-        ctx.fillStyle = c.hair;
-        ctx.beginPath();
-        if (look.hair === 'bald') { ctx.ellipse(cx - 54, 70, 12, 24, 0.2, 0, Math.PI * 2); ctx.ellipse(cx + 54, 70, 12, 24, -0.2, 0, Math.PI * 2); }
-        else if (look.hair === 'neat') { ctx.ellipse(cx, 40, 62, 32, 0, Math.PI, 0); ctx.rect(cx - 62, 38, 12, 34); ctx.rect(cx + 50, 38, 12, 34); }
-        else if (look.hair === 'swoop') { ctx.ellipse(cx, 36, 62, 30, 0, Math.PI, 0); ctx.ellipse(cx + 26, 30, 42, 18, -0.3, 0, Math.PI * 2); }
-        else if (look.hair === 'side') { ctx.ellipse(cx, 38, 62, 30, 0, Math.PI, 0); ctx.ellipse(cx - 40, 40, 26, 14, 0.4, 0, Math.PI * 2); }
-        else if (look.hair === 'long') { ctx.ellipse(cx, 40, 66, 38, 0, Math.PI, 0); ctx.moveTo(cx - 10, 10); ctx.quadraticCurveTo(cx - 50, 30, cx - 60, 70); ctx.lineTo(cx - 64, 40); }
-        ctx.fill();
-        if (look.long) { ctx.fillStyle = '#f1c40f'; ctx.beginPath(); ctx.arc(cx - 58, 112, 5, 0, Math.PI * 2); ctx.arc(cx + 58, 112, 5, 0, Math.PI * 2); ctx.fill(); }
-        // The wide-brimmed hat of the north.
-        if (look.hat) {
-            ctx.fillStyle = '#f8f4e3'; ctx.strokeStyle = '#b8ad8a'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.ellipse(cx, 34, 92, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(cx - 46, 34); ctx.quadraticCurveTo(cx - 50, -14, cx, -12); ctx.quadraticCurveTo(cx + 50, -14, cx + 46, 34); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#1b1b1b'; ctx.fillRect(cx - 47, 18, 94, 10);
-        }
-        // Eyes and brows: stressed brows tilt in.
-        const tilt = frame === 2 ? 6 : 0;
-        for (const side of [-1, 1]) {
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(cx + side * 22, 80, 13, 11, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(cx + side * 22 + side * 2, 82, 5, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = look.hair === 'bald' || look.hat ? '#1b1b1b' : c.hair; ctx.lineWidth = 5; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(cx + side * 10, 62 + tilt); ctx.lineTo(cx + side * 34, 60 - tilt); ctx.stroke();
-        }
-        if (look.glasses) {
-            ctx.strokeStyle = '#222222'; ctx.lineWidth = 3;
-            ctx.strokeRect(cx - 38, 70, 32, 22); ctx.strokeRect(cx + 6, 70, 32, 22);
-            ctx.beginPath(); ctx.moveTo(cx - 6, 80); ctx.lineTo(cx + 6, 80); ctx.stroke();
-        }
-        // Nose and mouth (lipstick with long hair).
-        ctx.fillStyle = '#00000022'; ctx.beginPath(); ctx.ellipse(cx, 100, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
-        const lips = look.long ? '#c0392b' : '#5a1a1a';
-        ctx.fillStyle = lips; ctx.strokeStyle = lips; ctx.lineWidth = 4;
-        if (frame === 1) { ctx.beginPath(); ctx.ellipse(cx, 124, 18, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 12, 113, 24, 5); }
-        else if (frame === 2) { ctx.beginPath(); ctx.arc(cx, 134, 14, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
-        else { ctx.beginPath(); ctx.arc(cx, 114, 18, 0.2, Math.PI - 0.2); ctx.stroke(); }
-        if (frame === 2) { // sweat
-            ctx.fillStyle = '#7fd4ff';
-            for (const [x, y] of [[cx + 52, 52], [cx - 50, 60]] as const) { ctx.beginPath(); ctx.moveTo(x, y - 10); ctx.quadraticCurveTo(x + 7, y + 4, x, y + 6); ctx.quadraticCurveTo(x - 7, y + 4, x, y - 10); ctx.fill(); }
-        }
-    }, { frames: 3 });
+/** Loads every person's picture; main.ts awaits it before the game starts. */
+export function loadSprites(): ReturnType<typeof game.assets.load> {
+    return game.assets.load([
+        ...Object.entries(PORTRAITS).map(([key, url]) => ({ kind: 'image' as const, key, url })),
+        ...Array.from({ length: FAN_KINDS }, (_, i) => ({ kind: 'image' as const, key: `fan${i}`, url: `sprites/npc/NPC_${i + 1}.png`, w: FAN_W, h: FAN_H, cols: 8, rows: 13 })),
+        { kind: 'image' as const, key: 'emote-happy', url: 'sprites/npc/happy.png', w: FAN_W, h: FAN_H, cols: 4 },
+        { kind: 'image' as const, key: 'emote-angry', url: 'sprites/npc/angry.png', w: FAN_W, h: FAN_H, cols: 4 },
+    ]);
 }
 
+type Posable = { sx: number; sy: number; rot: number };
+/** A portrait's pose: 0 still, 1 talking (a bob), 2 stressed (a nervous wobble). `t` is the scene's clock. */
+export function pose(who: Posable, state: number, t: number): void {
+    who.sy = 1 + (state === 1 ? TALK_BOB * Math.abs(Math.sin(t * TALK_HZ)) : 0);
+    who.sx = 1;
+    if (state === 2) who.rot = STRESS_WOBBLE * Math.sin(t * STRESS_HZ);
+    else if (state === 0) who.rot = 0;   // talking leaves rot alone, so the "lost control" shake tween still plays
+}
 export function paintArt(): void {
-    data.players.forEach(p => person(`cand-${p.id}`, p, p.look));
-    data.rivals.forEach(r => person(`rival-${r.id}`, r, r.look));
-    person('moderator', { suit: '#2c3e50', skin: '#e8b98a', hair: '#555555' }, { hair: 'neat', glasses: true, hat: false, long: false, chain: false });
 
     game.paint('podium', 220, 130, ctx => {
         const g = ctx.createLinearGradient(0, 0, 0, 130);
@@ -103,21 +53,6 @@ export function paintArt(): void {
 
     game.paint('studio', 1280, 720, ctx => studio(ctx, false));
     game.paint('cover', 1280, 720, ctx => studio(ctx, true));
-
-    // The audience: four faces, each neutral, cheering and booing.
-    FAN_SKINS.forEach((skin, i) => game.paint(`fan${i}`, FAN_W, FAN_H, (ctx, frame) => {
-        const cx = FAN_W / 2;
-        ctx.fillStyle = FAN_SHIRTS[i % FAN_SHIRTS.length]!; ctx.beginPath(); ctx.ellipse(cx, FAN_H, 24, 16, 0, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(cx, 26, 20, 0, Math.PI * 2); ctx.fill();
-        if (frame === 1) { ctx.beginPath(); ctx.arc(4, 22, 7, 0, Math.PI * 2); ctx.arc(FAN_W - 4, 22, 7, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = '#1b1b1b';
-        ctx.beginPath(); ctx.arc(cx - 7, 22, 3, 0, Math.PI * 2); ctx.arc(cx + 7, 22, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2.5; ctx.beginPath();
-        if (frame === 1) ctx.arc(cx, 30, 8, 0.1, Math.PI - 0.1);
-        else if (frame === 2) { ctx.arc(cx, 40, 8, Math.PI * 1.15, Math.PI * 1.85); ctx.moveTo(cx - 12, 13); ctx.lineTo(cx - 3, 17); ctx.moveTo(cx + 12, 13); ctx.lineTo(cx + 3, 17); }
-        else { ctx.moveTo(cx - 6, 34); ctx.lineTo(cx + 6, 34); }
-        ctx.stroke();
-    }, { frames: 3 }));
 
     game.paint('banner-back', 1000, 100, ctx => {
         ctx.fillStyle = '#000000c0'; ctx.beginPath(); ctx.roundRect(0, 0, 1000, 100, 20); ctx.fill();
@@ -176,7 +111,6 @@ function studio(ctx: CanvasRenderingContext2D, cover: boolean): void {
     }
 }
 
-export const FAN_KINDS = FAN_SKINS.length;
 
 /** The game's sounds, all synthesised. */
 export function defineSounds(): void {

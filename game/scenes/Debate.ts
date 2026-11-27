@@ -1,5 +1,5 @@
 import { game } from '../engine.js';
-import { FAN_KINDS, FAN_W } from '../art.js';
+import { FAN_H, FAN_IDLE, FAN_KINDS, FAN_W, PORTRAIT_H, pose } from '../art.js';
 import { DEBATES, ROUNDS, endRound, finishDebate, maxCommands, nerves, playerCommand, question, rivalTurn, run, silence, startDebate, topicName, turnTime, voicePressure, type Note } from '../DebateEngine.js';
 import { geminiLine, geminiOn } from '../ai/Gemini.js';
 import { calib, energy, micProblem, micReady, sample, startMic } from '../voice/AudioAnalyzer.js';
@@ -20,7 +20,8 @@ const ENERGY_MEMORY = 0.6;               // per second the remembered peak fades
 const NERVOUS_PITCH = 1.4, NERVOUS_S = 1.5;
 const PLAYER_X = 230, RIVAL_X = 1050, PERSON_Y = 410, PODIUM_Y = 572;
 const BOX_Y = 140, BOX_H = 120, BUBBLE_W = 370, Q_X = 400, Q_W = 480;
-const FANS = 25, FAN_Y = 690;
+const FANS = 25, FAN_Y = 690, FAN_FPS = 4, EMOTE_H = 36, EMOTE_STEP_S = 0.06;
+const MOD_H = 100;                     // the moderator's picture beside the question
 
 type Phase = 'intro' | 'question' | 'rival' | 'player' | 'linger' | 'react' | 'done';
 
@@ -60,14 +61,22 @@ export const Debate = {
         game.spawn({ id: 'live', texture: 'live', x: W / 2, y: 66, layer: 'front' });
 
         // ---- The stage.
-        const me = game.spawn({ id: 'player', texture: `cand-${run.candidate.id}`, x: PLAYER_X, y: PERSON_Y, layer: 'world', z: 1 });
-        const rival = game.spawn({ id: 'rival', texture: `rival-${run.rival.id}`, x: RIVAL_X, y: PERSON_Y, layer: 'world', z: 1 });
+        const me = game.spawn({ id: 'player', texture: `cand-${run.candidate.id}`, x: PLAYER_X, y: PERSON_Y, height: PORTRAIT_H, layer: 'world', z: 1 });
+        const rival = game.spawn({ id: 'rival', texture: `rival-${run.rival.id}`, x: RIVAL_X, y: PERSON_Y, height: PORTRAIT_H, layer: 'world', z: 1 });
         game.spawn({ id: 'podium-player', texture: 'podium', x: PLAYER_X, y: PODIUM_Y, layer: 'world', z: 2 });
         game.spawn({ id: 'podium-rival', texture: 'podium', x: RIVAL_X, y: PODIUM_Y, layer: 'world', z: 2 });
         game.text(run.candidate.name, PLAYER_X, PODIUM_Y + 2, { size: run.candidate.name.length > 16 ? 14 : 18, font: 'sans-bold', color: '#ffffff' });
         game.text(run.rival.name, RIVAL_X, PODIUM_Y + 2, { size: run.rival.name.length > 16 ? 14 : 18, font: 'sans-bold', color: '#ffffff' });
-        game.spawn({ id: 'moderator', texture: 'moderator', x: Q_X + 40, y: BOX_Y + 62, layer: 'front', z: 2, scale: 0.42 });
-        const fans = Array.from({ length: FANS }, (_, i) => game.spawn({ id: 'fan', texture: `fan${i % FAN_KINDS}`, x: FAN_W / 2 + i * (W - FAN_W) / (FANS - 1), y: FAN_Y + (i % 2) * 8, layer: 'front', z: 5 + (i % 2) }));
+        game.spawn({ id: 'moderator', texture: 'moderator', x: Q_X + 40, y: BOX_Y + 62, layer: 'front', z: 2, height: MOD_H });
+        const fans = Array.from({ length: FANS }, (_, i) => game.spawn({ id: 'fan', texture: `fan${i % FAN_KINDS}`, frame: FAN_IDLE[0], x: FAN_W / 2 + i * (W - FAN_W) / (FANS - 1), y: FAN_Y + (i % 2) * 8, layer: 'front', z: 5 + (i % 2) }));
+        // The audience's reaction: an emote over every head for a moment.
+        const react = (happy: boolean): void => fans.forEach((f, i) => {
+            // The sheet pops the bubble open over 4 frames; the face is the last.
+            const delay = (i % 5) * 0.05;
+            const e = game.spawn({ id: 'emote', texture: happy ? 'emote-happy' : 'emote-angry', x: f.x, y: f.y - FAN_H, layer: 'front', z: 7, height: EMOTE_H, alpha: 0 });
+            for (let k = 0; k < 4; k++) game.after(delay + k * EMOTE_STEP_S, () => { e.alpha = 1; e.setFrame(k); });
+            game.after(REACT_S, () => e.kill());
+        });
 
         // ---- The boxes: the moderator's question (centre) and each candidate's speech bubble.
         const fx = game.graphics({ layer: 'front' });
@@ -88,7 +97,7 @@ export const Debate = {
             });
         };
         // Each bubble counts what it shows, so an answer that arrives after the bubble moved on is dropped.
-        let myLine = '', rivalLine = '', mySeq = 0, rivalSeq = 0, stopDrum = (): void => {};
+        let clock = 0, myLine = '', rivalLine = '', mySeq = 0, rivalSeq = 0, stopDrum = (): void => {};
         const sayMine = (line: string): void => { mySeq++; myLine = line; myText.text = wrap(line, 34); talkMe = TALK_S; drawBoxes(); };
         const sayRival = (line: string): void => { rivalSeq++; rivalLine = line; rivalText.text = wrap(line, 34); talkRival = TALK_S; drawBoxes(); };
         // With Gemini on, the bubble shows "…" until its line arrives; only if Gemini fails does the scripted line appear.
@@ -225,10 +234,10 @@ export const Debate = {
             whisper.visible = bannerFor <= 0;
 
             // The faces talk while they speak, and sweat when the meter runs hot.
-            talkMe -= dt; talkRival -= dt;
-            const mouth = (talking: number): number => (talking > 0 ? (Math.floor(t * 8) % 2) : 0);
-            me.setFrame(talkMe > 0 ? mouth(talkMe) : run.chaos > 70 ? 2 : 0);
-            rival.setFrame(talkRival > 0 ? mouth(talkRival) : run.rivalApproval < run.approval - 10 ? 2 : 0);
+            talkMe -= dt; talkRival -= dt; clock += dt;
+            pose(me, talkMe > 0 ? 1 : run.chaos > 70 ? 2 : 0, clock);
+            pose(rival, talkRival > 0 ? 1 : run.rivalApproval < run.approval - 10 ? 2 : 0, clock);
+            fans.forEach((f, i) => f.setFrame(FAN_IDLE[(Math.floor(clock * FAN_FPS) + i) % FAN_IDLE.length]!));
 
             bApproval.value = run.approval; bCoherence.value = run.coherence; bCred.value = run.cred; bChaos.value = run.chaos; bRival.value = run.rivalApproval;
 
@@ -269,12 +278,12 @@ export const Debate = {
                 timer.visible = false;
                 const swing = run.approval - run.rivalApproval - roundStart;
                 const frame = swing > 2 ? 1 : swing < -2 ? 2 : 0;
-                fans.forEach((f, i) => { f.setFrame(frame); if (frame === 1) game.tween.to(f, { y: f.y - 14 }, { duration: 0.15, yoyo: true, loop: 3, delay: (i % 5) * 0.05 }); });
+                if (frame !== 0) react(frame === 1);
+                fans.forEach((f, i) => { if (frame === 1) game.tween.to(f, { y: f.y - 14 }, { duration: 0.15, yoyo: true, loop: 3, delay: (i % 5) * 0.05 }); });
                 if (frame === 1) { game.sound.play('applause'); game.particles.effect('confetti', { x: PLAYER_X + 120, y: 520, layer: 'front', scale: 0.8 }); }
                 else if (frame === 2) { game.sound.play('boo'); fans.forEach((f, i) => game.tween.to(f, { x: f.x + 4 }, { duration: 0.06, yoyo: true, loop: 6, delay: (i % 3) * 0.03 })); }
                 setPhase('react');
             } else if (phase === 'react' && t >= REACT_S) {
-                fans.forEach(f => f.setFrame(0));
                 if (endRound()) { setPhase('done'); showBanner('FIN DEL DEBATE'); stopDrum = game.sound.play('drumroll'); } else startRound();
             } else if (phase === 'done' && t >= 2 && !leaving) {
                 leaving = true;

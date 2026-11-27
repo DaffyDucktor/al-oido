@@ -10,7 +10,7 @@ export type RivalMove = Command | 'expone';
 export const PLAYERS = data.players;
 export const RIVALS = data.rivals;
 
-// How the candidate (El Exagerado) bends an order: it multiplies its main effect.
+// How the candidate (El Experimentado) bends an order: it multiplies its main effect.
 const EXAGERADO_PROMISE = 2;       // approval from a promise, and coherence it costs
 const EXAGERADO_ATTACK = 1.3;
 

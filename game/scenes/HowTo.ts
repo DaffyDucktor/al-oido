@@ -57,7 +57,7 @@ export const HowTo = {
             setGeminiKey(field.ui.textValue ?? '');
             if (!geminiKey()) { show(); return; }
             status.text = 'Probando la clave…';
-            void geminiLine('Personaje: un candidato exagerado. Saluda al público del debate.').then(line => { status.text = line ? `Funciona: «${line}»` : `Error: ${geminiProblem() || 'No respondió.'}`; });
+            void geminiLine('Personaje: un candidato experimentado. Saluda al público del debate.').then(line => { status.text = line ? `Funciona: «${line}»` : `Error: ${geminiProblem() || 'No respondió.'}`; });
         };
         game.ui.button({ anchor: 'top', x: 230, y: 520, h: 48, text: 'Probar', style: 'orange', onClick: test });
         game.ui.button({ anchor: 'top', x: 380, y: 520, h: 48, text: 'Borrar', style: 'bad', onClick: () => { setGeminiKey(''); field.ui.textValue = ''; show(); } });

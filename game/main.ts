@@ -2,7 +2,7 @@
 // load under the loading screen, the scenes are registered and the menu begins; then the rest loads quietly.
 import { game } from './engine.js';
 import assets from './assets.json';
-import { defineSounds, paintArt } from './art.js';
+import { defineSounds, loadSprites, paintArt } from './art.js';
 import { addDebugControls } from './debug.js';
 import { Title } from './scenes/Title.js';
 import { Calibration } from './scenes/Calibration.js';
@@ -16,7 +16,7 @@ paintArt();
 defineSounds();
 // The menus wear the candy skin (ui-skin-candy in the manifest), chosen now so its font loads under the loading screen.
 game.ui.theme = 'candy';
-await game.assets.load(assets, { pack: 'title' });
+await Promise.all([game.assets.load(assets, { pack: 'title' }), loadSprites()]);
 
 for (const scene of [Title, Calibration, Debate, Upgrade, Result, Pause, HowTo]) game.scenes.register(scene);
 addDebugControls();

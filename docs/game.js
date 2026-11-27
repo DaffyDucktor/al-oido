@@ -41686,287 +41686,40 @@ var assets_default = {
   }
 };
 
-// game/data/candidates.json
-var candidates_default = {
-  players: [
-    {
-      id: "exagerado",
-      name: "Tito Grandote",
-      archetype: "El Exagerado",
-      blurb: "Toda promesa la multiplica por diez.",
-      suit: "#1f4e8c",
-      skin: "#f1c27d",
-      hair: "#2c1a0e",
-      look: {
-        hair: "swoop",
-        glasses: false,
-        hat: false,
-        long: false,
-        chain: false
-      }
-    }
-  ],
-  rivals: [
-    {
-      id: "populista",
-      name: "Se\xF1ora Mandarina",
-      archetype: "La Populista",
-      suit: "#e67e22",
-      skin: "#f1c27d",
-      hair: "#111111",
-      look: {
-        hair: "long",
-        glasses: false,
-        hat: false,
-        long: true,
-        chain: false
-      },
-      weights: {
-        ataca: 2,
-        promete: 5,
-        evade: 1,
-        datos: 1,
-        sonrie: 3
-      }
-    },
-    {
-      id: "agresivo",
-      name: "Don Porcino Celeste",
-      archetype: "El Agresivo",
-      suit: "#5dade2",
-      skin: "#f5cba7",
-      hair: "#bdc3c7",
-      look: {
-        hair: "bald",
-        glasses: true,
-        hat: false,
-        long: false,
-        chain: false
-      },
-      weights: {
-        ataca: 6,
-        promete: 2,
-        evade: 1,
-        datos: 1,
-        sonrie: 1
-      }
-    },
-    {
-      id: "tecnocrata",
-      name: "Mister Gringo Banquero",
-      archetype: "El Tecn\xF3crata",
-      suit: "#34495e",
-      skin: "#ffe0bd",
-      hair: "#f4f6f7",
-      look: {
-        hair: "side",
-        glasses: true,
-        hat: false,
-        long: false,
-        chain: false
-      },
-      weights: {
-        ataca: 2,
-        promete: 1,
-        evade: 2,
-        datos: 6,
-        sonrie: 1
-      }
-    }
-  ]
-};
-
 // game/art.ts
-var PERSON_W = 180;
-var PERSON_H = 230;
-var FAN_W = 52;
-var FAN_H = 60;
-var FAN_SKINS = ["#ffdbac", "#e0ac69", "#c68642", "#8d5524"];
-var FAN_SHIRTS = ["#e74c3c", "#3498db", "#f1c40f", "#2ecc71", "#9b59b6", "#ecf0f1"];
-var RED = "#c0392b";
+var PORTRAIT_H = 270;
+var FAN_W = 48;
+var FAN_H = 48;
+var FAN_KINDS = 15;
+var FAN_IDLE = [8, 9, 10, 11];
+var TALK_BOB = 0.035;
+var TALK_HZ = 7;
+var STRESS_WOBBLE = 0.03;
+var STRESS_HZ = 9;
 var GOLD2 = "#f1c40f";
 var NAVY = "#1f4e8c";
-function person(name, c, look) {
-  game.paint(name, PERSON_W, PERSON_H, (ctx, frame) => {
-    const cx = PERSON_W / 2;
-    if (look.long) {
-      ctx.fillStyle = c.hair;
-      ctx.beginPath();
-      ctx.roundRect(cx - 66, 40, 132, 130, 30);
-      ctx.fill();
-    }
-    ctx.fillStyle = c.suit;
-    ctx.beginPath();
-    ctx.moveTo(20, PERSON_H);
-    ctx.lineTo(38, 158);
-    ctx.lineTo(cx, 150);
-    ctx.lineTo(PERSON_W - 38, 158);
-    ctx.lineTo(PERSON_W - 20, PERSON_H);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(cx - 18, 152);
-    ctx.lineTo(cx, 196);
-    ctx.lineTo(cx + 18, 152);
-    ctx.closePath();
-    ctx.fill();
-    if (!look.long) {
-      ctx.fillStyle = RED;
-      ctx.beginPath();
-      ctx.moveTo(cx - 6, 156);
-      ctx.lineTo(cx + 6, 156);
-      ctx.lineTo(cx + 9, 196);
-      ctx.lineTo(cx, 206);
-      ctx.lineTo(cx - 9, 196);
-      ctx.closePath();
-      ctx.fill();
-    }
-    if (look.chain) {
-      ctx.strokeStyle = "#f1c40f";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(cx, 150, 34, 0.25, deterministicMath.PI - 0.25);
-      ctx.stroke();
-      ctx.fillStyle = "#f1c40f";
-      ctx.beginPath();
-      ctx.arc(cx, 186, 11, 0, deterministicMath.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#8a6d00";
-      ctx.font = "bold 14px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("$", cx, 187);
-    }
-    ctx.fillStyle = GOLD2;
-    ctx.beginPath();
-    ctx.arc(cx - 46, 176, 6, 0, deterministicMath.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = c.skin;
-    ctx.fillRect(cx - 16, 130, 32, 26);
-    ctx.beginPath();
-    ctx.ellipse(cx, 84, 60, 68, 0, 0, deterministicMath.PI * 2);
-    ctx.fill();
-    if (!look.long) {
-      ctx.beginPath();
-      ctx.ellipse(cx - 60, 90, 10, 16, 0, 0, deterministicMath.PI * 2);
-      ctx.ellipse(cx + 60, 90, 10, 16, 0, 0, deterministicMath.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = c.hair;
-    ctx.beginPath();
-    if (look.hair === "bald") {
-      ctx.ellipse(cx - 54, 70, 12, 24, 0.2, 0, deterministicMath.PI * 2);
-      ctx.ellipse(cx + 54, 70, 12, 24, -0.2, 0, deterministicMath.PI * 2);
-    } else if (look.hair === "neat") {
-      ctx.ellipse(cx, 40, 62, 32, 0, deterministicMath.PI, 0);
-      ctx.rect(cx - 62, 38, 12, 34);
-      ctx.rect(cx + 50, 38, 12, 34);
-    } else if (look.hair === "swoop") {
-      ctx.ellipse(cx, 36, 62, 30, 0, deterministicMath.PI, 0);
-      ctx.ellipse(cx + 26, 30, 42, 18, -0.3, 0, deterministicMath.PI * 2);
-    } else if (look.hair === "side") {
-      ctx.ellipse(cx, 38, 62, 30, 0, deterministicMath.PI, 0);
-      ctx.ellipse(cx - 40, 40, 26, 14, 0.4, 0, deterministicMath.PI * 2);
-    } else if (look.hair === "long") {
-      ctx.ellipse(cx, 40, 66, 38, 0, deterministicMath.PI, 0);
-      ctx.moveTo(cx - 10, 10);
-      ctx.quadraticCurveTo(cx - 50, 30, cx - 60, 70);
-      ctx.lineTo(cx - 64, 40);
-    }
-    ctx.fill();
-    if (look.long) {
-      ctx.fillStyle = "#f1c40f";
-      ctx.beginPath();
-      ctx.arc(cx - 58, 112, 5, 0, deterministicMath.PI * 2);
-      ctx.arc(cx + 58, 112, 5, 0, deterministicMath.PI * 2);
-      ctx.fill();
-    }
-    if (look.hat) {
-      ctx.fillStyle = "#f8f4e3";
-      ctx.strokeStyle = "#b8ad8a";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(cx, 34, 92, 18, 0, 0, deterministicMath.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - 46, 34);
-      ctx.quadraticCurveTo(cx - 50, -14, cx, -12);
-      ctx.quadraticCurveTo(cx + 50, -14, cx + 46, 34);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#1b1b1b";
-      ctx.fillRect(cx - 47, 18, 94, 10);
-    }
-    const tilt = frame === 2 ? 6 : 0;
-    for (const side2 of [-1, 1]) {
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.ellipse(cx + side2 * 22, 80, 13, 11, 0, 0, deterministicMath.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#1b1b1b";
-      ctx.beginPath();
-      ctx.arc(cx + side2 * 22 + side2 * 2, 82, 5, 0, deterministicMath.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = look.hair === "bald" || look.hat ? "#1b1b1b" : c.hair;
-      ctx.lineWidth = 5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(cx + side2 * 10, 62 + tilt);
-      ctx.lineTo(cx + side2 * 34, 60 - tilt);
-      ctx.stroke();
-    }
-    if (look.glasses) {
-      ctx.strokeStyle = "#222222";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(cx - 38, 70, 32, 22);
-      ctx.strokeRect(cx + 6, 70, 32, 22);
-      ctx.beginPath();
-      ctx.moveTo(cx - 6, 80);
-      ctx.lineTo(cx + 6, 80);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#00000022";
-    ctx.beginPath();
-    ctx.ellipse(cx, 100, 10, 14, 0, 0, deterministicMath.PI * 2);
-    ctx.fill();
-    const lips = look.long ? "#c0392b" : "#5a1a1a";
-    ctx.fillStyle = lips;
-    ctx.strokeStyle = lips;
-    ctx.lineWidth = 4;
-    if (frame === 1) {
-      ctx.beginPath();
-      ctx.ellipse(cx, 124, 18, 12, 0, 0, deterministicMath.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(cx - 12, 113, 24, 5);
-    } else if (frame === 2) {
-      ctx.beginPath();
-      ctx.arc(cx, 134, 14, deterministicMath.PI * 1.15, deterministicMath.PI * 1.85);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(cx, 114, 18, 0.2, deterministicMath.PI - 0.2);
-      ctx.stroke();
-    }
-    if (frame === 2) {
-      ctx.fillStyle = "#7fd4ff";
-      for (const [x, y] of [[cx + 52, 52], [cx - 50, 60]]) {
-        ctx.beginPath();
-        ctx.moveTo(x, y - 10);
-        ctx.quadraticCurveTo(x + 7, y + 4, x, y + 6);
-        ctx.quadraticCurveTo(x - 7, y + 4, x, y - 10);
-        ctx.fill();
-      }
-    }
-  }, { frames: 3 });
+var PORTRAITS = {
+  "cand-exagerado": "sprites/cand-exagerado.png",
+  "rival-populista": "sprites/rival-populista.jpg",
+  "rival-agresivo": "sprites/rival-agresivo.webp",
+  "rival-tecnocrata": "sprites/rival-tecnocrata.png",
+  moderator: "sprites/moderator.png"
+};
+function loadSprites() {
+  return game.assets.load([
+    ...Object.entries(PORTRAITS).map(([key, url]) => ({ kind: "image", key, url })),
+    ...Array.from({ length: FAN_KINDS }, (_, i) => ({ kind: "image", key: `fan${i}`, url: `sprites/npc/NPC_${i + 1}.png`, w: FAN_W, h: FAN_H, cols: 8, rows: 13 })),
+    { kind: "image", key: "emote-happy", url: "sprites/npc/happy.png", w: FAN_W, h: FAN_H, cols: 4 },
+    { kind: "image", key: "emote-angry", url: "sprites/npc/angry.png", w: FAN_W, h: FAN_H, cols: 4 }
+  ]);
+}
+function pose(who, state, t) {
+  who.sy = 1 + (state === 1 ? TALK_BOB * deterministicMath.abs(deterministicMath.sin(t * TALK_HZ)) : 0);
+  who.sx = 1;
+  if (state === 2) who.rot = STRESS_WOBBLE * deterministicMath.sin(t * STRESS_HZ);
+  else if (state === 0) who.rot = 0;
 }
 function paintArt() {
-  candidates_default.players.forEach((p) => person(`cand-${p.id}`, p, p.look));
-  candidates_default.rivals.forEach((r) => person(`rival-${r.id}`, r, r.look));
-  person("moderator", { suit: "#2c3e50", skin: "#e8b98a", hair: "#555555" }, { hair: "neat", glasses: true, hat: false, long: false, chain: false });
   game.paint("podium", 220, 130, (ctx) => {
     const g = ctx.createLinearGradient(0, 0, 0, 130);
     g.addColorStop(0, "#f4f6f7");
@@ -41993,43 +41746,6 @@ function paintArt() {
   });
   game.paint("studio", 1280, 720, (ctx) => studio(ctx, false));
   game.paint("cover", 1280, 720, (ctx) => studio(ctx, true));
-  FAN_SKINS.forEach((skin, i) => game.paint(`fan${i}`, FAN_W, FAN_H, (ctx, frame) => {
-    const cx = FAN_W / 2;
-    ctx.fillStyle = FAN_SHIRTS[i % FAN_SHIRTS.length];
-    ctx.beginPath();
-    ctx.ellipse(cx, FAN_H, 24, 16, 0, deterministicMath.PI, 0);
-    ctx.fill();
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(cx, 26, 20, 0, deterministicMath.PI * 2);
-    ctx.fill();
-    if (frame === 1) {
-      ctx.beginPath();
-      ctx.arc(4, 22, 7, 0, deterministicMath.PI * 2);
-      ctx.arc(FAN_W - 4, 22, 7, 0, deterministicMath.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#1b1b1b";
-    ctx.beginPath();
-    ctx.arc(cx - 7, 22, 3, 0, deterministicMath.PI * 2);
-    ctx.arc(cx + 7, 22, 3, 0, deterministicMath.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#1b1b1b";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    if (frame === 1) ctx.arc(cx, 30, 8, 0.1, deterministicMath.PI - 0.1);
-    else if (frame === 2) {
-      ctx.arc(cx, 40, 8, deterministicMath.PI * 1.15, deterministicMath.PI * 1.85);
-      ctx.moveTo(cx - 12, 13);
-      ctx.lineTo(cx - 3, 17);
-      ctx.moveTo(cx + 12, 13);
-      ctx.lineTo(cx + 3, 17);
-    } else {
-      ctx.moveTo(cx - 6, 34);
-      ctx.lineTo(cx + 6, 34);
-    }
-    ctx.stroke();
-  }, { frames: 3 }));
   game.paint("banner-back", 1e3, 100, (ctx) => {
     ctx.fillStyle = "#000000c0";
     ctx.beginPath();
@@ -42135,7 +41851,6 @@ function studio(ctx, cover) {
     }
   }
 }
-var FAN_KINDS = FAN_SKINS.length;
 function defineSounds() {
   game.sound.defineAll({
     sting: { notes: "G4 C5 E5 G5:2 E5 G5:3", step: 0.09, type: "square", volume: 0.35 },
@@ -42415,6 +42130,96 @@ var questions_default = {
       promise: {
         stance: "secreto",
         line: "Eso es secreto de Estado. Pr\xF3xima pregunta."
+      }
+    }
+  ]
+};
+
+// game/data/candidates.json
+var candidates_default = {
+  players: [
+    {
+      id: "exagerado",
+      name: "Tito Grandote",
+      archetype: "El Experimentado",
+      blurb: "Veterano de mil campa\xF1as: se sabe todos los trucos y lo promete todo en grande.",
+      suit: "#1f4e8c",
+      skin: "#f1c27d",
+      hair: "#2c1a0e",
+      look: {
+        hair: "swoop",
+        glasses: false,
+        hat: false,
+        long: false,
+        chain: false
+      }
+    }
+  ],
+  rivals: [
+    {
+      id: "populista",
+      name: "Se\xF1ora Mandarina",
+      archetype: "La Populista",
+      suit: "#e67e22",
+      skin: "#f1c27d",
+      hair: "#111111",
+      look: {
+        hair: "long",
+        glasses: false,
+        hat: false,
+        long: true,
+        chain: false
+      },
+      weights: {
+        ataca: 2,
+        promete: 5,
+        evade: 1,
+        datos: 1,
+        sonrie: 3
+      }
+    },
+    {
+      id: "agresivo",
+      name: "Don Porcino Celeste",
+      archetype: "El Agresivo",
+      suit: "#5dade2",
+      skin: "#f5cba7",
+      hair: "#bdc3c7",
+      look: {
+        hair: "bald",
+        glasses: true,
+        hat: false,
+        long: false,
+        chain: false
+      },
+      weights: {
+        ataca: 6,
+        promete: 2,
+        evade: 1,
+        datos: 1,
+        sonrie: 1
+      }
+    },
+    {
+      id: "tecnocrata",
+      name: "Mister Gringo Banquero",
+      archetype: "El Tecn\xF3crata",
+      suit: "#34495e",
+      skin: "#ffe0bd",
+      hair: "#f4f6f7",
+      look: {
+        hair: "side",
+        glasses: true,
+        hat: false,
+        long: false,
+        chain: false
+      },
+      weights: {
+        ataca: 2,
+        promete: 1,
+        evade: 2,
+        datos: 6,
+        sonrie: 1
       }
     }
   ]
@@ -42907,6 +42712,7 @@ var FLASH_EVERY = 0.45;
 var CONFETTI_EVERY = 4;
 var FANS = 25;
 var FAN_Y = 690;
+var FAN_FPS = 4;
 var stopMusic = () => {
 };
 var Title = {
@@ -42928,11 +42734,11 @@ var Title = {
     game.tween.to(logo.ui, { y: 70 }, { duration: 0.8, ease: "easeOutBounce" });
     const sub = game.text("El debate presidencial que se gana susurrando", W / 2, 250, { size: 28, font: "sans-bold", color: "#ffffff", stroke: { color: "#000000", width: 4 } });
     game.tween.from(sub, { alpha: 0 }, { duration: 1, delay: 0.6 });
-    const left = game.spawn({ id: "cover-left", texture: "cand-exagerado", x: 200, y: 430, layer: "world", z: 1 });
-    const right = game.spawn({ id: "cover-right", texture: "rival-populista", x: 1080, y: 430, layer: "world", z: 1 });
+    const left = game.spawn({ id: "cover-left", texture: "cand-exagerado", x: 200, y: 430, height: PORTRAIT_H, layer: "world", z: 1 });
+    const right = game.spawn({ id: "cover-right", texture: "rival-populista", x: 1080, y: 430, height: PORTRAIT_H, layer: "world", z: 1 });
     game.spawn({ id: "cover-podium", texture: "podium", x: 200, y: 590, layer: "world", z: 2 });
     game.spawn({ id: "cover-podium", texture: "podium", x: 1080, y: 590, layer: "world", z: 2 });
-    const fans = Array.from({ length: FANS }, (_, i) => game.spawn({ id: "fan", texture: `fan${i % FAN_KINDS}`, x: FAN_W / 2 + i * (W - FAN_W) / (FANS - 1), y: FAN_Y + i % 2 * 8, layer: "front", z: 5 }));
+    const fans = Array.from({ length: FANS }, (_, i) => game.spawn({ id: "fan", texture: `fan${i % FAN_KINDS}`, frame: FAN_IDLE[0], x: FAN_W / 2 + i * (W - FAN_W) / (FANS - 1), y: FAN_Y + i % 2 * 8, layer: "front", z: 5 }));
     let starting = false;
     const start = () => {
       if (starting) return;
@@ -42952,8 +42758,9 @@ var Title = {
       flash2 -= dt;
       confetti -= dt;
       const leftTalks = deterministicMath.floor(t / 1.5) % 2 === 0;
-      left.setFrame(leftTalks ? deterministicMath.floor(t * 8) % 2 : 0);
-      right.setFrame(leftTalks ? 0 : deterministicMath.floor(t * 8) % 2);
+      pose(left, leftTalks ? 1 : 0, t);
+      pose(right, leftTalks ? 0 : 1, t);
+      fans.forEach((f, i) => f.setFrame(FAN_IDLE[(deterministicMath.floor(t * FAN_FPS) + i) % FAN_IDLE.length]));
       if (flash2 <= 0) {
         flash2 = FLASH_EVERY * game.rng.between(0.5, 1.5);
         const f = game.rng.pick(fans);
@@ -42962,10 +42769,7 @@ var Title = {
       if (confetti <= 0) {
         confetti = CONFETTI_EVERY;
         game.particles.effect("confetti", { x: game.rng.between(300, 980), y: 120, layer: "front" });
-        fans.forEach((f, i) => {
-          f.setFrame(1);
-          game.tween.to(f, { y: f.y - 12 }, { duration: 0.15, yoyo: true, loop: 2, delay: i % 5 * 0.05, onComplete: () => f.setFrame(0) });
-        });
+        fans.forEach((f, i) => game.tween.to(f, { y: f.y - 12 }, { duration: 0.15, yoyo: true, loop: 2, delay: i % 5 * 0.05 }));
       }
       if (game.input.keyPressed("Space") || game.input.keyPressed("Enter")) start();
     });
@@ -43497,6 +43301,9 @@ var Q_X = 400;
 var Q_W = 480;
 var FANS2 = 25;
 var FAN_Y2 = 690;
+var FAN_FPS2 = 4;
+var EMOTE_H = 36;
+var MOD_H = 100;
 function wrap(text2, max) {
   const out = [];
   let line = "";
@@ -43530,14 +43337,19 @@ var Debate = {
     const bRival = game.bars.create({ anchor: "top-right", x: -20, y: 112, width: 260, height: 20, max: 100, value: run.rivalApproval, fill: "#e74c3c", label: "Aprobaci\xF3n {value}" });
     const header = game.text("", W / 2, 26, { size: 22, font: "sans-bold", color: "#f1c40f", stroke: { color: "#000000", width: 3 } });
     game.spawn({ id: "live", texture: "live", x: W / 2, y: 66, layer: "front" });
-    const me = game.spawn({ id: "player", texture: `cand-${run.candidate.id}`, x: PLAYER_X, y: PERSON_Y, layer: "world", z: 1 });
-    const rival = game.spawn({ id: "rival", texture: `rival-${run.rival.id}`, x: RIVAL_X, y: PERSON_Y, layer: "world", z: 1 });
+    const me = game.spawn({ id: "player", texture: `cand-${run.candidate.id}`, x: PLAYER_X, y: PERSON_Y, height: PORTRAIT_H, layer: "world", z: 1 });
+    const rival = game.spawn({ id: "rival", texture: `rival-${run.rival.id}`, x: RIVAL_X, y: PERSON_Y, height: PORTRAIT_H, layer: "world", z: 1 });
     game.spawn({ id: "podium-player", texture: "podium", x: PLAYER_X, y: PODIUM_Y, layer: "world", z: 2 });
     game.spawn({ id: "podium-rival", texture: "podium", x: RIVAL_X, y: PODIUM_Y, layer: "world", z: 2 });
     game.text(run.candidate.name, PLAYER_X, PODIUM_Y + 2, { size: run.candidate.name.length > 16 ? 14 : 18, font: "sans-bold", color: "#ffffff" });
     game.text(run.rival.name, RIVAL_X, PODIUM_Y + 2, { size: run.rival.name.length > 16 ? 14 : 18, font: "sans-bold", color: "#ffffff" });
-    game.spawn({ id: "moderator", texture: "moderator", x: Q_X + 40, y: BOX_Y + 62, layer: "front", z: 2, scale: 0.42 });
-    const fans = Array.from({ length: FANS2 }, (_, i) => game.spawn({ id: "fan", texture: `fan${i % FAN_KINDS}`, x: FAN_W / 2 + i * (W - FAN_W) / (FANS2 - 1), y: FAN_Y2 + i % 2 * 8, layer: "front", z: 5 + i % 2 }));
+    game.spawn({ id: "moderator", texture: "moderator", x: Q_X + 40, y: BOX_Y + 62, layer: "front", z: 2, height: MOD_H });
+    const fans = Array.from({ length: FANS2 }, (_, i) => game.spawn({ id: "fan", texture: `fan${i % FAN_KINDS}`, frame: FAN_IDLE[0], x: FAN_W / 2 + i * (W - FAN_W) / (FANS2 - 1), y: FAN_Y2 + i % 2 * 8, layer: "front", z: 5 + i % 2 }));
+    const react = (happy) => fans.forEach((f, i) => {
+      const e = game.spawn({ id: "emote", texture: happy ? "emote-happy" : "emote-angry", x: f.x, y: f.y - FAN_H, layer: "front", z: 7, height: EMOTE_H });
+      game.tween.from(e, { alpha: 0, y: f.y - FAN_H / 2 }, { duration: 0.2, delay: i % 5 * 0.05 });
+      game.after(REACT_S, () => e.kill());
+    });
     const fx = game.graphics({ layer: "front" });
     const qText = game.text("", Q_X + 260, BOX_Y + BOX_H / 2, { size: 19, font: "sans-bold", color: "#1b1b1b" });
     const myText = game.text("", 20 + BUBBLE_W / 2, BOX_Y + BOX_H / 2, { size: 18, color: "#1b1b1b" });
@@ -43570,7 +43382,7 @@ var Debate = {
         }
       });
     };
-    let myLine = "", rivalLine2 = "", mySeq = 0, rivalSeq = 0, stopDrum = () => {
+    let clock = 0, myLine = "", rivalLine2 = "", mySeq = 0, rivalSeq = 0, stopDrum = () => {
     };
     const sayMine = (line) => {
       mySeq++;
@@ -43787,9 +43599,10 @@ var Debate = {
       whisper.visible = bannerFor <= 0;
       talkMe -= dt;
       talkRival -= dt;
-      const mouth = (talking) => talking > 0 ? deterministicMath.floor(t * 8) % 2 : 0;
-      me.setFrame(talkMe > 0 ? mouth(talkMe) : run.chaos > 70 ? 2 : 0);
-      rival.setFrame(talkRival > 0 ? mouth(talkRival) : run.rivalApproval < run.approval - 10 ? 2 : 0);
+      clock += dt;
+      pose(me, talkMe > 0 ? 1 : run.chaos > 70 ? 2 : 0, clock);
+      pose(rival, talkRival > 0 ? 1 : run.rivalApproval < run.approval - 10 ? 2 : 0, clock);
+      fans.forEach((f, i) => f.setFrame(FAN_IDLE[(deterministicMath.floor(clock * FAN_FPS2) + i) % FAN_IDLE.length]));
       bApproval.value = run.approval;
       bCoherence.value = run.coherence;
       bCred.value = run.cred;
@@ -43852,8 +43665,8 @@ var Debate = {
         timer.visible = false;
         const swing = run.approval - run.rivalApproval - roundStart;
         const frame = swing > 2 ? 1 : swing < -2 ? 2 : 0;
+        if (frame !== 0) react(frame === 1);
         fans.forEach((f, i) => {
-          f.setFrame(frame);
           if (frame === 1) game.tween.to(f, { y: f.y - 14 }, { duration: 0.15, yoyo: true, loop: 3, delay: i % 5 * 0.05 });
         });
         if (frame === 1) {
@@ -43865,7 +43678,6 @@ var Debate = {
         }
         setPhase("react");
       } else if (phase === "react" && t >= REACT_S) {
-        fans.forEach((f) => f.setFrame(0));
         if (endRound()) {
           setPhase("done");
           showBanner("FIN DEL DEBATE");
@@ -44030,7 +43842,7 @@ var HowTo = {
         return;
       }
       status2.text = "Probando la clave\u2026";
-      void geminiLine("Personaje: un candidato exagerado. Saluda al p\xFAblico del debate.").then((line) => {
+      void geminiLine("Personaje: un candidato experimentado. Saluda al p\xFAblico del debate.").then((line) => {
         status2.text = line ? `Funciona: \xAB${line}\xBB` : `Error: ${geminiProblem() || "No respondi\xF3."}`;
       });
     };
@@ -44055,7 +43867,7 @@ var HowTo = {
 paintArt();
 defineSounds();
 game.ui.theme = "candy";
-await game.assets.load(assets_default, { pack: "title" });
+await Promise.all([game.assets.load(assets_default, { pack: "title" }), loadSprites()]);
 for (const scene of [Title, Calibration, Debate, Upgrade, Result, Pause, HowTo]) game.scenes.register(scene);
 addDebugControls();
 await game.start();
