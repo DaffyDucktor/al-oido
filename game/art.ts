@@ -208,7 +208,7 @@ export function defineSounds(): void {
 
 const SFX_FILES = ['absurd.wav', 'applause.wav', 'boo.mp3', 'buzzer.wav', 'ding.wav', 'drumroll.wav', 'expose.wav', 'gasp.mp3',
     'hit.wav', 'order.wav', 'sting.wav', 'tick.wav', 'whoosh.wav'];
-export const THEME_URL = 'sfx/theme.wav';
+export const THEME_URL = 'sfx/theme.mp3';
 
 function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
     ctx.beginPath();

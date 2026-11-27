@@ -42175,7 +42175,7 @@ var SFX_FILES = [
   "tick.wav",
   "whoosh.wav"
 ];
-var THEME_URL = "sfx/theme.wav";
+var THEME_URL = "sfx/theme.mp3";
 function star(ctx, x, y, r) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
