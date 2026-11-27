@@ -87,20 +87,24 @@ export const Debate = {
                 }
             });
         };
-        const sayMine = (line: string): void => { myLine = line; myText.text = wrap(line, 34); talkMe = TALK_S; drawBoxes(); };
-        const sayRival = (line: string): void => { rivalLine = line; rivalText.text = wrap(line, 34); talkRival = TALK_S; drawBoxes(); };
-        // Gemini rewrites a scripted line in character, live; it lands only if that bubble hasn't spoken again since.
-        let myLine = '', rivalLine = '', stopDrum = (): void => {};
-        const aiSay = (mine: boolean, what: string): void => {
-            if (!geminiOn()) return;
-            const said = mine ? myLine : rivalLine, other = mine ? rivalLine : myLine;
+        // Each bubble counts what it shows, so an answer that arrives after the bubble moved on is dropped.
+        let myLine = '', rivalLine = '', mySeq = 0, rivalSeq = 0, stopDrum = (): void => {};
+        const sayMine = (line: string): void => { mySeq++; myLine = line; myText.text = wrap(line, 34); talkMe = TALK_S; drawBoxes(); };
+        const sayRival = (line: string): void => { rivalSeq++; rivalLine = line; rivalText.text = wrap(line, 34); talkRival = TALK_S; drawBoxes(); };
+        // With Gemini on, the bubble shows "…" until its line arrives; only if Gemini fails does the scripted line appear.
+        const speak = (mine: boolean, scripted: string, what: string): void => {
+            if (!geminiOn()) { if (mine) sayMine(scripted); else sayRival(scripted); return; }
+            const seq = mine ? ++mySeq : ++rivalSeq;
+            (mine ? myText : rivalText).text = '…';
+            drawBoxes();
+            const other = mine ? rivalLine : myLine;
             const who = mine ? `${run.candidate.name} (${run.candidate.archetype}: ${run.candidate.blurb})` : `${run.rival.name} (${run.rival.archetype})`;
             const prompt = `Personaje: ${who}. Pregunta del moderador: "${question().text}". ` +
                 (other ? `El oponente acaba de decir: "${other}". ` : '') +
-                `Su asesor le susurró: ${what}. Frase del guion de referencia: "${said}". Escribe una frase nueva y distinta con esa misma intención.`;
+                `Su asesor le susurró: ${what}. Frase del guion de referencia: "${scripted}". Escribe una frase nueva y distinta con esa misma intención.`;
             void geminiLine(prompt).then(line => {
-                if (!line || leaving || (mine ? myLine : rivalLine) !== said) return;
-                if (mine) sayMine(line); else sayRival(line);
+                if (leaving || seq !== (mine ? mySeq : rivalSeq)) return;
+                if (mine) sayMine(line ?? scripted); else sayRival(line ?? scripted);
             });
         };
 
@@ -142,8 +146,7 @@ export const Debate = {
             game.sound.play('order');
             const result = playerCommand(cmd, recent, given === 0);
             given++;
-            sayMine(result.line);
-            aiSay(true, COMMAND_NAMES[result.cmd]);
+            speak(true, result.line, COMMAND_NAMES[result.cmd]);
             notes(result.notes, PLAYER_X);
             if (result.cmd === 'ataca') { game.sound.play('hit'); game.feel.shake(5, 0.25); hurt(rival); }
             if (result.grade === 'ideal') {
@@ -173,7 +176,7 @@ export const Debate = {
             qText.text = '';
             showBanner(`RONDA ${run.round + 1} · ${topicName()}`);
             clearCommands();   // from here on, what you say is saved for your turn
-            myText.text = ''; rivalText.text = '';
+            myText.text = ''; rivalText.text = ''; mySeq++; rivalSeq++;   // last round's late answers stay unsaid
             drawBoxes();
             game.sound.play('sting');
             setPhase('question');
@@ -244,8 +247,8 @@ export const Debate = {
             else if (phase === 'question' && t >= QUESTION_S) {
                 qText.text = fullQuestion;
                 const r = rivalTurn();
-                sayRival(r.line);
-                if (r.move !== 'expone') aiSay(false, COMMAND_NAMES[r.move]);   // an exposure quotes the real contradiction: keep it
+                if (r.move === 'expone') sayRival(r.line);   // an exposure quotes the real contradiction: keep it
+                else speak(false, r.line, COMMAND_NAMES[r.move]);
                 if (r.move === 'ataca') { game.sound.play('hit'); game.feel.shake(6, 0.3); hurt(me); }
                 notes(r.notes, r.move === 'ataca' || r.move === 'expone' ? PLAYER_X : RIVAL_X);
                 if (r.move === 'expone') { game.sound.play('expose'); game.feel.flash('#ff0000', 0.2); game.feel.shake(10, 0.4); showBanner('¡EXPUESTO!', '#ff4d4d'); hurt(me); }

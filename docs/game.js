@@ -43570,29 +43570,38 @@ var Debate = {
         }
       });
     };
+    let myLine = "", rivalLine2 = "", mySeq = 0, rivalSeq = 0, stopDrum = () => {
+    };
     const sayMine = (line) => {
+      mySeq++;
       myLine = line;
       myText.text = wrap(line, 34);
       talkMe = TALK_S;
       drawBoxes();
     };
     const sayRival = (line) => {
+      rivalSeq++;
       rivalLine2 = line;
       rivalText.text = wrap(line, 34);
       talkRival = TALK_S;
       drawBoxes();
     };
-    let myLine = "", rivalLine2 = "", stopDrum = () => {
-    };
-    const aiSay = (mine, what) => {
-      if (!geminiOn()) return;
-      const said2 = mine ? myLine : rivalLine2, other = mine ? rivalLine2 : myLine;
+    const speak = (mine, scripted, what) => {
+      if (!geminiOn()) {
+        if (mine) sayMine(scripted);
+        else sayRival(scripted);
+        return;
+      }
+      const seq = mine ? ++mySeq : ++rivalSeq;
+      (mine ? myText : rivalText).text = "\u2026";
+      drawBoxes();
+      const other = mine ? rivalLine2 : myLine;
       const who = mine ? `${run.candidate.name} (${run.candidate.archetype}: ${run.candidate.blurb})` : `${run.rival.name} (${run.rival.archetype})`;
-      const prompt = `Personaje: ${who}. Pregunta del moderador: "${question().text}". ` + (other ? `El oponente acaba de decir: "${other}". ` : "") + `Su asesor le susurr\xF3: ${what}. Frase del guion de referencia: "${said2}". Escribe una frase nueva y distinta con esa misma intenci\xF3n.`;
+      const prompt = `Personaje: ${who}. Pregunta del moderador: "${question().text}". ` + (other ? `El oponente acaba de decir: "${other}". ` : "") + `Su asesor le susurr\xF3: ${what}. Frase del guion de referencia: "${scripted}". Escribe una frase nueva y distinta con esa misma intenci\xF3n.`;
       void geminiLine(prompt).then((line) => {
-        if (!line || leaving || (mine ? myLine : rivalLine2) !== said2) return;
-        if (mine) sayMine(line);
-        else sayRival(line);
+        if (leaving || seq !== (mine ? mySeq : rivalSeq)) return;
+        if (mine) sayMine(line ?? scripted);
+        else sayRival(line ?? scripted);
       });
     };
     const whisper = game.text("SUS\xDARRALE AL O\xCDDO", W / 2, 296, { size: 22, font: "sans-bold", color: "#ffffff", stroke: { color: "#000000", width: 4 } });
@@ -43672,8 +43681,7 @@ var Debate = {
       game.sound.play("order");
       const result = playerCommand(cmd, recent, given === 0);
       given++;
-      sayMine(result.line);
-      aiSay(true, COMMAND_NAMES[result.cmd]);
+      speak(true, result.line, COMMAND_NAMES[result.cmd]);
       notes(result.notes, PLAYER_X);
       if (result.cmd === "ataca") {
         game.sound.play("hit");
@@ -43719,6 +43727,8 @@ var Debate = {
       clearCommands();
       myText.text = "";
       rivalText.text = "";
+      mySeq++;
+      rivalSeq++;
       drawBoxes();
       game.sound.play("sting");
       setPhase("question");
@@ -43804,8 +43814,8 @@ var Debate = {
       else if (phase === "question" && t >= QUESTION_S) {
         qText.text = fullQuestion;
         const r = rivalTurn();
-        sayRival(r.line);
-        if (r.move !== "expone") aiSay(false, COMMAND_NAMES[r.move]);
+        if (r.move === "expone") sayRival(r.line);
+        else speak(false, r.line, COMMAND_NAMES[r.move]);
         if (r.move === "ataca") {
           game.sound.play("hit");
           game.feel.shake(6, 0.3);
