@@ -1,6 +1,6 @@
 import { game } from '../engine.js';
 import assets from '../assets.json';
-import { FAN_KINDS, FAN_W } from '../art.js';
+import { FAN_KINDS, FAN_W, THEME_URL } from '../art.js';
 import { PLAYERS } from '../Candidate.js';
 import { newCampaign } from '../DebateEngine.js';
 
@@ -19,7 +19,8 @@ export const Title = {
     enter(): void {
         const W = game.screen.width;
         game.background.picture('cover', 'cover');
-        stopMusic = game.sound.loop('theme');
+        game.sound.music(THEME_URL, { fadeIn: 0.5 });
+        stopMusic = () => game.sound.stopMusic({ fadeOut: 0.6 });
         game.ui.muteButton();
 
         // The logo: the ear, its waves pulsing out, and the name dropping in.

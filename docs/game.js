@@ -42158,7 +42158,24 @@ function defineSounds() {
       { type: "triangle", tempo: 132, notes: "C3 - G3 - C3 - G3 - F3 - C4 - G3 - G2 -", volume: 0.3 }
     ]
   });
+  game.sound.defineAll(Object.fromEntries(SFX_FILES.map((f) => [f.replace(/\.\w+$/, ""), `sfx/${f}`])));
 }
+var SFX_FILES = [
+  "absurd.wav",
+  "applause.wav",
+  "boo.mp3",
+  "buzzer.wav",
+  "ding.wav",
+  "drumroll.wav",
+  "expose.wav",
+  "gasp.mp3",
+  "hit.wav",
+  "order.wav",
+  "sting.wav",
+  "tick.wav",
+  "whoosh.wav"
+];
+var THEME_URL = "sfx/theme.wav";
 function star(ctx, x, y, r) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
@@ -42897,7 +42914,8 @@ var Title = {
   enter() {
     const W = game.screen.width;
     game.background.picture("cover", "cover");
-    stopMusic = game.sound.loop("theme");
+    game.sound.music(THEME_URL, { fadeIn: 0.5 });
+    stopMusic = () => game.sound.stopMusic({ fadeOut: 0.6 });
     game.ui.muteButton();
     const ear = game.spawn({ id: "ear", texture: "ear", x: 300, y: 170, layer: "front", scale: 0.7, rot: -0.15 });
     game.tween.to(ear, { rot: 0.05 }, { duration: 1.2, yoyo: true, loop: true, ease: "easeInOutSine" });
@@ -43148,6 +43166,7 @@ function startVoice() {
       heard = res[0].transcript.trim();
       speechError = "";
       netFails = 0;
+      restartDelay = RESTART_S;
       const cmds = parseCommands(heard);
       const done = sent.get(i) ?? 0;
       for (const c of cmds.slice(done)) queue.push(c);
@@ -43158,7 +43177,8 @@ function startVoice() {
     if (e.error === "no-speech" || e.error === "aborted") return;
     if (e.error === "network") {
       netFails++;
-      speechError = "Reconectando el reconocimiento de voz\u2026";
+      restartDelay = deterministicMath.min(RESTART_MAX_S, RESTART_S * deterministicMath.pow(2, netFails));
+      speechError = netFails >= NET_FAILS_GIVE_UP ? noServiceHint() : "Reconectando el reconocimiento de voz\u2026";
       if (netFails >= NET_FAILS_BEFORE_LOCAL && !triedLocal) {
         triedLocal = true;
         wanted = false;
@@ -43195,6 +43215,13 @@ function startVoice() {
   return true;
 }
 var NET_FAILS_BEFORE_LOCAL = 3;
+var NET_FAILS_GIVE_UP = 5;
+function noServiceHint() {
+  const nav = typeof navigator === "undefined" ? {} : navigator;
+  const ua = nav.userAgent ?? "";
+  const other = nav.brave ? "Brave" : /OPR\//.test(ua) ? "Opera" : /Vivaldi/.test(ua) ? "Vivaldi" : /Electron/.test(ua) ? "esta app" : "";
+  return other ? `${other} no tiene reconocimiento de voz: abre el juego en Google Chrome o Microsoft Edge. Mientras, usa las teclas 1-8.` : "Sin conexi\xF3n con el reconocimiento de voz de Google (\xBFVPN, firewall o internet?). Usa las teclas 1-8.";
+}
 var RESTART_S = 0.3;
 var RESTART_MAX_S = 5;
 var netFails = 0;
@@ -43209,7 +43236,6 @@ function restart(r) {
       r.start();
       running = true;
       status = "listening";
-      restartDelay = RESTART_S;
     } catch (e) {
       if (e.name === "InvalidStateError") {
         running = true;
@@ -43444,6 +43470,7 @@ var REACT_S = 2;
 var TALK_S = 1.8;
 var VOICE_GRACE_S = 1.5;
 var BANNER_S = 1.7;
+var TICK_S = 0.35;
 var NOTE_ROWS = 3;
 var NOTE_GAP = 32;
 var KEY_ENERGY = 0.45;
@@ -43546,7 +43573,8 @@ var Debate = {
       talkRival = TALK_S;
       drawBoxes();
     };
-    let myLine = "", rivalLine2 = "";
+    let myLine = "", rivalLine2 = "", stopDrum = () => {
+    };
     const aiSay = (mine, what) => {
       if (!geminiOn()) return;
       const said2 = mine ? myLine : rivalLine2, other = mine ? rivalLine2 : myLine;
@@ -43793,7 +43821,7 @@ var Debate = {
       } else if (phase === "player") {
         const left = turnTime() - t;
         timer.value = deterministicMath.max(0, left / turnTime());
-        if (deterministicMath.ceil(left) !== deterministicMath.ceil(left + dt) && left < 3 && left > 0) game.sound.play("tick");
+        if (deterministicMath.ceil(left) !== deterministicMath.ceil(left + dt) && left < 3 && left > 0) game.after(TICK_S, game.sound.play("tick"));
         if (left <= 0) setPhase("linger");
       } else if (phase === "linger" && t >= VOICE_GRACE_S && given === 0 && !silenced) {
         silenced = true;
@@ -43822,10 +43850,11 @@ var Debate = {
         if (endRound()) {
           setPhase("done");
           showBanner("FIN DEL DEBATE");
-          game.sound.play("drumroll");
+          stopDrum = game.sound.play("drumroll");
         } else startRound();
       } else if (phase === "done" && t >= 2 && !leaving) {
         leaving = true;
+        stopDrum();
         void game.transition.go("result", { kind: "fade", color: "#000000" });
       }
     });

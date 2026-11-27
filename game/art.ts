@@ -201,7 +201,14 @@ export function defineSounds(): void {
             { type: 'triangle', tempo: 132, notes: 'C3 - G3 - C3 - G3 - F3 - C4 - G3 - G2 -', volume: 0.3 },
         ],
     });
+    // The recorded sounds (game/sfx, listed under "assets" in manifest.json) replace the synthesised ones by name;
+    // fanfare and shutter have no file yet and stay synthesised. The theme is music, played by URL in Title.ts.
+    game.sound.defineAll(Object.fromEntries(SFX_FILES.map(f => [f.replace(/\.\w+$/, ''), `sfx/${f}`])));
 }
+
+const SFX_FILES = ['absurd.wav', 'applause.wav', 'boo.mp3', 'buzzer.wav', 'ding.wav', 'drumroll.wav', 'expose.wav', 'gasp.mp3',
+    'hit.wav', 'order.wav', 'sting.wav', 'tick.wav', 'whoosh.wav'];
+export const THEME_URL = 'sfx/theme.wav';
 
 function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
     ctx.beginPath();

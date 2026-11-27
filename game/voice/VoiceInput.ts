@@ -110,7 +110,7 @@ export function startVoice(): boolean {
         for (let i = e.resultIndex; i < e.results.length; i++) {
             const res = e.results[i]!;
             heard = res[0].transcript.trim();
-            speechError = ''; netFails = 0;
+            speechError = ''; netFails = 0; restartDelay = RESTART_S;
             const cmds = parseCommands(heard);
             const done = sent.get(i) ?? 0;
             for (const c of cmds.slice(done)) queue.push(c);
@@ -124,7 +124,9 @@ export function startVoice(): boolean {
         // row try recognising on the device instead. Never give up while the game wants the voice.
         if (e.error === 'network') {
             netFails++;
-            speechError = 'Reconectando el reconocimiento de voz…';
+            // Retries slow down while it keeps failing; after a few, say why instead of "reconnecting" forever.
+            restartDelay = Math.min(RESTART_MAX_S, RESTART_S * 2 ** netFails);
+            speechError = netFails >= NET_FAILS_GIVE_UP ? noServiceHint() : 'Reconectando el reconocimiento de voz…';
             if (netFails >= NET_FAILS_BEFORE_LOCAL && !triedLocal) {
                 triedLocal = true;
                 wanted = false;
@@ -142,7 +144,17 @@ export function startVoice(): boolean {
     return true;
 }
 
-const NET_FAILS_BEFORE_LOCAL = 3;
+const NET_FAILS_BEFORE_LOCAL = 3, NET_FAILS_GIVE_UP = 5;
+
+/** Why Google's speech service can't be reached here, as far as the browser tells. Brave, Opera, Vivaldi and apps
+ * built on Chromium expose the API but have no access to Google's service, so it always fails with 'network'. */
+function noServiceHint(): string {
+    const nav = (typeof navigator === 'undefined' ? {} : navigator) as { userAgent?: string; brave?: unknown };
+    const ua = nav.userAgent ?? '';
+    const other = nav.brave ? 'Brave' : /OPR\//.test(ua) ? 'Opera' : /Vivaldi/.test(ua) ? 'Vivaldi' : /Electron/.test(ua) ? 'esta app' : '';
+    return other ? `${other} no tiene reconocimiento de voz: abre el juego en Google Chrome o Microsoft Edge. Mientras, usa las teclas 1-8.`
+        : 'Sin conexión con el reconocimiento de voz de Google (¿VPN, firewall o internet?). Usa las teclas 1-8.';
+}
 const RESTART_S = 0.3, RESTART_MAX_S = 5;
 let netFails = 0, restartDelay = RESTART_S, running = false, restartTimer: { done: boolean } | null = null;
 
@@ -152,7 +164,7 @@ function restart(r: Recognizer): void {
     if (restartTimer && !restartTimer.done) return;
     restartTimer = game.after(restartDelay, () => {
         if (!wanted || running) return;
-        try { r.start(); running = true; status = 'listening'; restartDelay = RESTART_S; }
+        try { r.start(); running = true; status = 'listening'; }
         catch (e) {
             if ((e as { name?: string }).name === 'InvalidStateError') { running = true; status = 'listening'; return; }   // already running
             restartDelay = Math.min(RESTART_MAX_S, restartDelay * 2); restartTimer = null; restart(r);

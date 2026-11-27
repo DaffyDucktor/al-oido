@@ -13,6 +13,7 @@ import { clearCommands, COMMAND_NAMES, COMMANDS, keepVoice, lastHeard, queuedCom
 const INTRO_S = 2.5, QUESTION_S = 3.5, RIVAL_S = 3.5, LINGER_S = 2.2, REACT_S = 2, TALK_S = 1.8;
 const VOICE_GRACE_S = 1.5;             // speech is recognised late: an order landing just after the clock still counts
 const BANNER_S = 1.7;
+const TICK_S = 0.35;                   // how much of the tick file plays each second of the countdown
 const NOTE_ROWS = 3, NOTE_GAP = 32;    // floating messages stack in rows, never on top of each other
 const KEY_ENERGY = 0.45;                 // a keyed order without a microphone: a normal voice
 const ENERGY_MEMORY = 0.6;               // per second the remembered peak fades: speech arrives after it was loud
@@ -89,7 +90,7 @@ export const Debate = {
         const sayMine = (line: string): void => { myLine = line; myText.text = wrap(line, 34); talkMe = TALK_S; drawBoxes(); };
         const sayRival = (line: string): void => { rivalLine = line; rivalText.text = wrap(line, 34); talkRival = TALK_S; drawBoxes(); };
         // Gemini rewrites a scripted line in character, live; it lands only if that bubble hasn't spoken again since.
-        let myLine = '', rivalLine = '';
+        let myLine = '', rivalLine = '', stopDrum = (): void => {};
         const aiSay = (mine: boolean, what: string): void => {
             if (!geminiOn()) return;
             const said = mine ? myLine : rivalLine, other = mine ? rivalLine : myLine;
@@ -256,7 +257,7 @@ export const Debate = {
             } else if (phase === 'player') {
                 const left = turnTime() - t;
                 timer.value = Math.max(0, left / turnTime());
-                if (Math.ceil(left) !== Math.ceil(left + dt) && left < 3 && left > 0) game.sound.play('tick');
+                if (Math.ceil(left) !== Math.ceil(left + dt) && left < 3 && left > 0) game.after(TICK_S, game.sound.play('tick'));   // the file rings longer than a second: cut it
                 if (left <= 0) setPhase('linger');
             } else if (phase === 'linger' && t >= VOICE_GRACE_S && given === 0 && !silenced) {
                 silenced = true;
@@ -271,9 +272,10 @@ export const Debate = {
                 setPhase('react');
             } else if (phase === 'react' && t >= REACT_S) {
                 fans.forEach(f => f.setFrame(0));
-                if (endRound()) { setPhase('done'); showBanner('FIN DEL DEBATE'); game.sound.play('drumroll'); } else startRound();
+                if (endRound()) { setPhase('done'); showBanner('FIN DEL DEBATE'); stopDrum = game.sound.play('drumroll'); } else startRound();
             } else if (phase === 'done' && t >= 2 && !leaving) {
                 leaving = true;
+                stopDrum();   // the roll ends as the result comes in
                 void game.transition.go('result', { kind: 'fade', color: '#000000' });
             }
         });

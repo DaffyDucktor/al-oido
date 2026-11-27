@@ -1,49 +1,65 @@
 {
-  "name": "al-o-do",
-  "screen": {
-    "width": 1280,
-    "height": 720,
-    "fit": "letterbox",
-    "background": "#000000"
-  },
-  "seed": 41604,
-  "backgroundPolicy": "pause",
-  "packs": [
-    {
-      "id": "core-2d"
-    },
-    {
-      "id": "ui-skins"
-    },
-    {
-      "id": "ui-skin-candy"
-    },
-    {
-      "id": "save",
-      "options": {
-        "namespace": "al-o-do"
-      }
-    },
-    {
-      "id": "typography"
-    },
-    {
-      "id": "bars"
-    },
-    {
-      "id": "color"
-    },
-    {
-      "id": "particles-2d"
-    },
-    {
-      "id": "particle-textures"
-    },
-    {
-      "id": "vfx-party"
-    },
-    {
-      "id": "transition"
-    }
-  ]
+    "name":  "al-o-do",
+    "screen":  {
+                   "width":  1280,
+                   "height":  720,
+                   "fit":  "letterbox",
+                   "background":  "#000000"
+               },
+    "seed":  41604,
+    "backgroundPolicy":  "pause",
+    "packs":  [
+                  {
+                      "id":  "core-2d"
+                  },
+                  {
+                      "id":  "ui-skins"
+                  },
+                  {
+                      "id":  "ui-skin-candy"
+                  },
+                  {
+                      "id":  "save",
+                      "options":  {
+                                      "namespace":  "al-o-do"
+                                  }
+                  },
+                  {
+                      "id":  "typography"
+                  },
+                  {
+                      "id":  "bars"
+                  },
+                  {
+                      "id":  "color"
+                  },
+                  {
+                      "id":  "particles-2d"
+                  },
+                  {
+                      "id":  "particle-textures"
+                  },
+                  {
+                      "id":  "vfx-party"
+                  },
+                  {
+                      "id":  "transition"
+                  }
+              ],
+    "assets":  [
+                   "sfx/absurd.wav",
+                   "sfx/applause.wav",
+                   "sfx/boo.mp3",
+                   "sfx/buzzer.wav",
+                   "sfx/ding.wav",
+                   "sfx/drumroll.wav",
+                   "sfx/expose.wav",
+                   "sfx/gasp.mp3",
+                   "sfx/hit.wav",
+                   "sfx/order.wav",
+                   "sfx/sting.wav",
+                   "sfx/theme.wav",
+                   "sfx/tick.wav",
+                   "sfx/whoosh.wav"
+               ]
 }

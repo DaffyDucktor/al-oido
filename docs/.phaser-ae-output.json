@@ -1,9 +1,23 @@
 {
   "version": 1,
   "files": {
-    "build.json": "10c9f2dced6474a77e5b9ae9e013f17b887c49e6cdc4ed0b48f2e130bff27755",
-    "game.js": "69611d958f200c3602fd0fc86a5b7b0d4946b400abfcd9a97c44de3c7ecb8e2f",
+    "build.json": "3f61f85a16074ffa95dbca05c7cc9ada6e9e7c9a6bf28e2c7a2829675b98d88d",
+    "game.js": "b677f8168de28d9023eba13564e95ef6557833515bb7eadeb195704988044649",
     "index.html": "57667f3ba4fce32382157b6997d831440e769839adefb38cc7611bc913590cca",
+    "sfx/absurd.wav": "12a3c0dc50f726a301d8f91bd5724942956412d9150f78966aad3efc38618257",
+    "sfx/applause.wav": "62ac4b88579796f81ea4e9c05ce7b91a0ed63cefac895ad07aeed19a6bc878b5",
+    "sfx/boo.mp3": "0dca35f28e965bd45c20bd86bbda0d43a2270556d78e355e9b12bf81ef61cb91",
+    "sfx/buzzer.wav": "f5bcae6c1ebae87ac416410d2429789d3470be0cca15b9f53cc940a394eac5cd",
+    "sfx/ding.wav": "084b78463e30dae4aac5edbf9e9c93cdee5ece4a4a688352e6a2b6686f9b1f4a",
+    "sfx/drumroll.wav": "906a3296a474d6306c073e9083f92f5bc1d245b0ff18fb828a9ce58aa3624015",
+    "sfx/expose.wav": "71147e002bb5ebbcb4ea91c4af0d9846a84267b7dfe38e6fb2283f6d7770d37b",
+    "sfx/gasp.mp3": "32c5d2c819571204612396aa211f34e2c90f53c4fe3d699e65815a6ef07ca9ae",
+    "sfx/hit.wav": "d02e33dbaebf80c24c30794e0627408340e64a62ac26aef1265a5892062b741e",
+    "sfx/order.wav": "79657a96a20cb634080ac735a502fed3b0453656cb2d4ae3f41fd880839a9119",
+    "sfx/sting.wav": "31aee34bc653f23ff08d86cf930efa17930888962d89406ca4f2f50d27860569",
+    "sfx/theme.wav": "01e91e3cfdd44f71686a8bb2bb24a8bc025a063cbc3e50d89cd44827d7f4fa01",
+    "sfx/tick.wav": "21bdfb14bfd78b4308a5331ebaac998a86455442206738fae28d85ac1d1f07fd",
+    "sfx/whoosh.wav": "fdc4f87eb2c6d29ec3567b299fdc3b2aeea2432afe27801db80c496bda084499",
     "text-shaper.wasm": "67cf5be0116894e5b38038ddbd4fc9b0bf979317b3ecdbd0ece2d67edc960f7d"
   }
 }
