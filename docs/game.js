@@ -42732,7 +42732,7 @@ var Title = {
     const logo = game.ui.label({ anchor: "top", y: 70, w: 640, h: 150, text: NAME3, style: "heading" });
     logo.ui.y = -300;
     game.tween.to(logo.ui, { y: 70 }, { duration: 0.8, ease: "easeOutBounce" });
-    const sub = game.text("El debate presidencial que se gana susurrando", W / 2, 250, { size: 28, font: "sans-bold", color: "#ffffff", stroke: { color: "#000000", width: 4 } });
+    const sub = game.text("Alumno: Visurraga Gonzales Lucas", W / 2, 250, { size: 28, font: "sans-bold", color: "#ffffff", stroke: { color: "#000000", width: 4 } });
     game.tween.from(sub, { alpha: 0 }, { duration: 1, delay: 0.6 });
     const left = game.spawn({ id: "cover-left", texture: "cand-exagerado", x: 200, y: 430, height: PORTRAIT_H, layer: "world", z: 1 });
     const right = game.spawn({ id: "cover-right", texture: "rival-populista", x: 1080, y: 430, height: PORTRAIT_H, layer: "world", z: 1 });
