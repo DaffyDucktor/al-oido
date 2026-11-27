@@ -43411,10 +43411,11 @@ var Calibration = {
 
 // game/ai/Gemini.ts
 var MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
-var TIMEOUT_S = 4;
+var TIMEOUT_S = 10;
 var MAX_CHARS = 150;
 var KEY_SAVE = "geminiKey";
 var model = 0;
+var noThinking = true;
 var lastError = "";
 var geminiKey = () => game.save.read(KEY_SAVE, "");
 var setGeminiKey = (key) => game.save.write(KEY_SAVE, key.trim());
@@ -43435,7 +43436,7 @@ async function geminiLine(prompt) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: STYLE }] },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 1.1, thinkingConfig: { thinkingBudget: 0 } }
+          generationConfig: { temperature: 1.1, ...noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {} }
         })
       });
       if (res.status === 404) {
@@ -43443,15 +43444,20 @@ async function geminiLine(prompt) {
         continue;
       }
       if (!res.ok) {
-        lastError = res.status === 400 || res.status === 403 ? "Clave de Gemini no v\xE1lida." : res.status === 429 ? "Gemini: l\xEDmite gratuito alcanzado, se usan frases del guion." : `Gemini respondi\xF3 ${res.status}.`;
+        const why = (await res.json().catch(() => ({}))).error?.message ?? "";
+        if (res.status === 400 && noThinking && /thinking/i.test(why)) {
+          noThinking = false;
+          continue;
+        }
+        lastError = /API key/i.test(why) || res.status === 403 ? "Clave de Gemini no v\xE1lida (revisa que est\xE9 completa)." : res.status === 429 ? "Gemini: l\xEDmite gratuito alcanzado por ahora, se usan frases del guion." : `Gemini respondi\xF3 ${res.status}: ${why.slice(0, 90)}`;
         return null;
       }
       const data = await res.json();
       const text2 = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").replace(/["«»*\n]/g, " ").replace(/\s+/g, " ").trim();
       lastError = "";
       return text2 ? text2.slice(0, MAX_CHARS) : null;
-    } catch {
-      lastError = "Gemini no respondi\xF3 a tiempo.";
+    } catch (e) {
+      lastError = ctrl.signal.aborted ? `Gemini no respondi\xF3 en ${TIMEOUT_S} s (\xBFinternet lento?).` : `No se pudo conectar con Gemini: ${e.message || e} (\xBFbloqueador, VPN o firewall?).`;
       return null;
     } finally {
       timer.cancel();

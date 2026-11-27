@@ -7,11 +7,11 @@ import { game } from '../engine.js';
  */
 // Tried in order; the first that answers is kept for the session.
 const MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
-const TIMEOUT_S = 4;   // game-clock seconds; a pause holds it (the fetch may then land a bit late, harmlessly)
+const TIMEOUT_S = 10;  // game-clock seconds; a line that lands late only replaces its bubble if nothing was said since
 const MAX_CHARS = 150;
 const KEY_SAVE = 'geminiKey';
 
-let model = 0;
+let model = 0, noThinking = true;
 let lastError = '';
 
 export const geminiKey = (): string => game.save.read(KEY_SAVE, '');
@@ -37,20 +37,26 @@ export async function geminiLine(prompt: string): Promise<string | null> {
                 body: JSON.stringify({
                     systemInstruction: { parts: [{ text: STYLE }] },
                     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                    generationConfig: { temperature: 1.1, thinkingConfig: { thinkingBudget: 0 } },
+                    generationConfig: { temperature: 1.1, ...(noThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
                 }),
             });
             if (res.status === 404) { model++; continue; }   // this model isn't offered any more: try the next
             if (!res.ok) {
-                lastError = res.status === 400 || res.status === 403 ? 'Clave de Gemini no válida.' : res.status === 429 ? 'Gemini: límite gratuito alcanzado, se usan frases del guion.' : `Gemini respondió ${res.status}.`;
+                const why = ((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? '';
+                // A model that must think rejects thinkingBudget 0: ask again without it.
+                if (res.status === 400 && noThinking && /thinking/i.test(why)) { noThinking = false; continue; }
+                lastError = /API key/i.test(why) || res.status === 403 ? 'Clave de Gemini no válida (revisa que esté completa).'
+                    : res.status === 429 ? 'Gemini: límite gratuito alcanzado por ahora, se usan frases del guion.'
+                    : `Gemini respondió ${res.status}: ${why.slice(0, 90)}`;
                 return null;
             }
             const data = await res.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
             const text = (data.candidates?.[0]?.content?.parts ?? []).map(p => p.text ?? '').join('').replace(/["«»*\n]/g, ' ').replace(/\s+/g, ' ').trim();
             lastError = '';
             return text ? text.slice(0, MAX_CHARS) : null;
-        } catch {
-            lastError = 'Gemini no respondió a tiempo.';
+        } catch (e) {
+            lastError = ctrl.signal.aborted ? `Gemini no respondió en ${TIMEOUT_S} s (¿internet lento?).`
+                : `No se pudo conectar con Gemini: ${(e as Error).message || e} (¿bloqueador, VPN o firewall?).`;
             return null;
         } finally {
             timer.cancel();
