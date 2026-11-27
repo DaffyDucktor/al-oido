@@ -7,3 +7,15 @@ game/play/
 
 .claude/settings.local.json
 design/shown/
+
+# herramientas del editor y archivos generados (se quedan en el equipo, no en GitHub)
+.claude/
+AGENTS.md
+CLAUDE.md
+design/
+game/docs/
+game/engine.ts
+game/README.md
+game/NOTES.md
+docs/build.json
+docs/.phaser-ae-output.json
